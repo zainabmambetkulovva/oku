@@ -167,9 +167,12 @@ test.describe('account', () => {
     if (info.project.name === 'desktop') {
       await page.getByTestId('account-menu').click();
       await page.getByRole('menuitem', { name: 'Выйти' }).click();
+      // Подтверждение выхода
+      await page.getByRole('alertdialog').getByRole('button', { name: 'Выйти' }).click();
     } else {
       await page.getByRole('button', { name: 'Меню' }).click();
       await page.getByRole('button', { name: /Выйти/ }).click();
+      await page.getByRole('alertdialog').getByRole('button', { name: 'Выйти' }).click();
     }
     await expect(page.getByTestId('cart-empty')).toBeVisible();
     await signIn(page, account);

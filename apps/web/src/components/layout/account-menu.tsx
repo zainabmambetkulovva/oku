@@ -3,7 +3,8 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { Link, usePathname } from '@/i18n/navigation';
-import { authFetch, logout, refreshSession, useAuth } from '@/lib/auth';
+import { authFetch, refreshSession, useAuth } from '@/lib/auth';
+import { requestLogout } from './logout-button';
 import { useUnreadCount } from '../account/use-account';
 import { UserIcon } from '../ui/icons';
 
@@ -143,7 +144,10 @@ export function AccountMenu({ className }: { className: string }) {
           <button
             type="button"
             role="menuitem"
-            onClick={() => void logout().then(() => setOpen(false))}
+            onClick={() => {
+              setOpen(false);
+              requestLogout();
+            }}
             className={`${item} w-full text-left text-[#8a3524]`}
           >
             {t('logout')}

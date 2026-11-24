@@ -65,11 +65,15 @@ export function FeaturedShelf({
   items,
   title,
   subtitle,
+  headingLevel = 2,
 }: {
   items: FeaturedShelfItem[];
   title: string;
   subtitle: string;
+  /** 1 — витрина главная на странице (детский раздел), 2 — один из блоков (главная) */
+  headingLevel?: 1 | 2;
 }) {
+  const Heading = headingLevel === 1 ? 'h1' : 'h2';
   const t = useTranslations('sections');
   const [active, setActive] = useState(0);
   const [hovered, setHovered] = useState(false);
@@ -145,12 +149,12 @@ export function FeaturedShelf({
       </div>
       <div className="container-page grid items-center gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-10">
         <div className="order-2 lg:order-1">
-          <h2
+          <Heading
             id="featured-title"
             className="text-[1.75rem] leading-tight font-medium text-cocoa sm:text-[2.05rem]"
           >
             {title}
-          </h2>
+          </Heading>
           <div className="mt-3 flex gap-1.5" aria-hidden="true">
             {items.map((item, index) => (
               <span

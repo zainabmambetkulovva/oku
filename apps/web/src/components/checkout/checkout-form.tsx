@@ -14,6 +14,7 @@ import { textInputClass } from '../auth/password-input';
 import { FormAlert } from '../auth/auth-card';
 import { BookCover } from '../catalog/book-cover';
 import { Button, buttonClasses } from '../ui/button';
+import { GuestPrompt } from '../auth/guest-prompt';
 
 type Method = DeliveryOption['method'];
 type Payment = 'ONLINE' | 'CASH';
@@ -134,17 +135,7 @@ export function CheckoutForm({ deliveryOptions }: { deliveryOptions: DeliveryOpt
     return <p className="mt-8 min-h-[60vh] animate-pulse text-sm text-muted">{t('loading')}</p>;
   }
   if (status === 'guest') {
-    return (
-      <div className="card mt-8 max-w-xl p-8">
-        <p className="text-sm text-ink/80">{t('signIn')}</p>
-        <Link
-          href={`/login?next=${encodeURIComponent(pathname)}`}
-          className={buttonClasses('primary', 'mt-5')}
-        >
-          {t('signInButton')}
-        </Link>
-      </div>
-    );
+    return <GuestPrompt reason={t('signIn')} next={pathname} />;
   }
   if (!ready)
     return <p className="mt-8 min-h-[60vh] animate-pulse text-sm text-muted">{t('loading')}</p>;

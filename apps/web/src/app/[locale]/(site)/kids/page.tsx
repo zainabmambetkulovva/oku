@@ -1,7 +1,6 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { BookCard } from '@/components/catalog/product-card';
 import { FeaturedShelfSection } from '@/components/home/featured-shelf-section';
-import { Butterfly, Sparkle } from '@/components/ornaments/decor';
 import { ArrowRight, buttonClasses } from '@/components/ui/button';
 import { Link } from '@/i18n/navigation';
 import { apiFetchPage, safely } from '@/lib/api';
@@ -36,25 +35,11 @@ export default async function KidsPage({ params }: Props) {
 
   return (
     <>
-      <section className="relative container-page pt-8 pb-2" aria-labelledby="kids-title">
-        <Butterfly className="top-6 right-[12%] size-10" delay={1} />
-        <p className="eyebrow flex items-center gap-2">
-          <Sparkle className="size-4 text-gold" />
-          {t('eyebrow')}
-        </p>
-        <h1
-          id="kids-title"
-          className="mt-4 text-[2.2rem] leading-tight font-medium text-cocoa sm:text-[2.8rem]"
-        >
-          {t('title')}
-        </h1>
-        <p className="mt-4 max-w-xl text-base leading-relaxed text-ink/75">{t('lead')}</p>
-      </section>
-
       <FeaturedShelfSection
         covers={KIDS_COVERS}
         title={t('shelfTitle')}
         subtitle={t('shelfSubtitle')}
+        headingLevel={1}
       />
 
       <section className="container-page mt-14" aria-labelledby="kids-catalog-title">

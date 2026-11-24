@@ -1,11 +1,12 @@
 'use client';
 
+import { requestLogout } from '../layout/logout-button';
 import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 import { Link, usePathname } from '@/i18n/navigation';
-import { logout, refreshSession, useAuth } from '@/lib/auth';
-import { buttonClasses } from '../ui/button';
+import { refreshSession, useAuth } from '@/lib/auth';
 import { useUnreadCount } from './use-account';
+import { GuestPrompt } from '../auth/guest-prompt';
 
 const LINKS = [
   ['/account', 'overview'],
@@ -19,7 +20,6 @@ const LINKS = [
 /** Каркас личного кабинета: меню разделов и проверка входа. */
 export function AccountShell({ children }: { children: React.ReactNode }) {
   const t = useTranslations('account');
-  const ta = useTranslations('auth');
   const pathname = usePathname();
   const status = useAuth((state) => state.status);
   const unread = useUnreadCount();
@@ -36,19 +36,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
     );
   }
   if (status === 'guest') {
-    return (
-      <div className="container-page py-12">
-        <div className="card max-w-xl p-8">
-          <p className="text-sm">{t('signIn')}</p>
-          <Link
-            href={`/login?next=${encodeURIComponent(pathname)}`}
-            className={buttonClasses('primary', 'mt-5')}
-          >
-            {ta('toLogin')}
-          </Link>
-        </div>
-      </div>
-    );
+    return <GuestPrompt reason={t('signIn')} next={pathname} />;
   }
 
   return (
@@ -83,7 +71,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
           })}
           <button
             type="button"
-            onClick={() => void logout()}
+            onClick={requestLogout}
             className="shrink-0 rounded-xl px-4 py-2.5 text-left text-sm font-medium text-[#8a3524] hover:bg-cocoa-100 lg:w-full"
           >
             {t('nav.logout')}

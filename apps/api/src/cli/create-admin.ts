@@ -33,7 +33,13 @@ export async function createAdmin(
   if (existing) {
     await prisma.user.update({
       where: { id: existing.id },
-      data: { role: 'ADMIN', status: 'ACTIVE', deletedAt: null },
+      // Владелец сам назначает администратора по этой почте — считаем её подтверждённой
+      data: {
+        role: 'ADMIN',
+        status: 'ACTIVE',
+        deletedAt: null,
+        emailVerifiedAt: existing.emailVerifiedAt ?? new Date(),
+      },
     });
     return { email, created: false };
   }

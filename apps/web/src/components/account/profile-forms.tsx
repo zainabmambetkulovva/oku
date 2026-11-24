@@ -11,6 +11,7 @@ import { strongPassword } from '../auth/register-form';
 import { Button } from '../ui/button';
 import { SectionTitle } from './account-pages';
 import { useAccountQuery, useInvalidateAccount } from './use-account';
+import { Select } from '../ui/select';
 
 const PHONE = /^\+?[0-9\s\-()]{7,20}$/;
 
@@ -126,10 +127,18 @@ export function ProfileForm() {
           </label>
           <label className="block text-sm font-medium text-ink/85">
             {t('locale')}
-            <select value={form.locale} onChange={field('locale')} className={textInputClass}>
-              <option value="ky">{tl('ky')}</option>
-              <option value="ru">{tl('ru')}</option>
-            </select>
+            <Select
+              className="mt-1.5"
+              ariaLabel={t('locale')}
+              value={form.locale}
+              onChange={(next) =>
+                setForm((current) => ({ ...current, locale: next as typeof current.locale }))
+              }
+              options={[
+                { value: 'ky', label: tl('ky') },
+                { value: 'ru', label: tl('ru') },
+              ]}
+            />
           </label>
         </div>
         {state === 'saved' && <FormAlert tone="success">{t('saved')}</FormAlert>}

@@ -135,8 +135,12 @@ test.describe('home page', () => {
 test('mobile menu opens and closes', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'mobile only');
   await page.goto('/ru');
-  await page.getByRole('button', { name: 'Меню' }).click();
   const dialog = page.getByRole('dialog', { name: 'Меню' });
+  // Нажатие до загрузки скриптов страницы ничего не делает — повторяем, пока меню не откроется
+  await expect(async () => {
+    await page.getByRole('button', { name: 'Меню' }).click();
+    await expect(dialog).toBeVisible({ timeout: 1000 });
+  }).toPass();
   await expect(dialog.getByRole('link', { name: 'Аудиокниги' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();

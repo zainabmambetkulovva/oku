@@ -5,7 +5,7 @@ test.describe('featured shelf', () => {
     await page.goto('/ru/kids');
     const shelf = page.getByTestId('featured-shelf');
     await shelf.scrollIntoViewIfNeeded();
-    await expect(shelf.getByRole('heading', { level: 2 })).toHaveText('Книги для детей');
+    await expect(shelf.getByRole('heading', { level: 1 })).toHaveText('Книги для детей');
     await expect(shelf.getByTestId('featured-cover')).toHaveCount(5);
 
     const title = shelf.getByTestId('featured-title');

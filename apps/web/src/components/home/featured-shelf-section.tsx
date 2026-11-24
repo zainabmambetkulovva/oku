@@ -29,10 +29,12 @@ export async function FeaturedShelfSection({
   covers,
   title,
   subtitle,
+  headingLevel,
 }: {
   covers: FeaturedCover[];
   title: string;
   subtitle: string;
+  headingLevel?: 1 | 2;
 }) {
   if (covers.length === 0) return null;
   const items: FeaturedShelfItem[] = await Promise.all(
@@ -44,5 +46,7 @@ export async function FeaturedShelfSection({
       return { cover, book, audiobook };
     }),
   );
-  return <FeaturedShelf items={items} title={title} subtitle={subtitle} />;
+  return (
+    <FeaturedShelf items={items} title={title} subtitle={subtitle} headingLevel={headingLevel} />
+  );
 }

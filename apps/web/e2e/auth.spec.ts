@@ -26,10 +26,13 @@ test.describe('registration', () => {
       await expect(page.getByRole('menu')).toContainText('Здравствуйте, Айгерим!');
       await expect(page.getByRole('menu')).toContainText('Почта не подтверждена');
       await page.getByRole('menuitem', { name: 'Выйти' }).click();
+      // Подтверждение выхода
+      await page.getByRole('alertdialog').getByRole('button', { name: 'Выйти' }).click();
       await expect(page.getByTestId('account-link')).toBeVisible();
     } else {
       await page.getByRole('button', { name: 'Меню' }).click();
       await page.getByRole('button', { name: /Выйти/ }).click();
+      await page.getByRole('alertdialog').getByRole('button', { name: 'Выйти' }).click();
       await page.getByRole('button', { name: 'Меню' }).click();
       await expect(page.getByRole('dialog').getByRole('link', { name: 'Кабинет' })).toBeVisible();
     }

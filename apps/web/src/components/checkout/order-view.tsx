@@ -13,6 +13,7 @@ import { BookCover } from '../catalog/book-cover';
 import { OrderStatusBadge } from './order-status';
 import { FormAlert } from '../auth/auth-card';
 import { Button, buttonClasses } from '../ui/button';
+import { GuestPrompt } from '../auth/guest-prompt';
 
 /** Сколько ждать подтверждения оплаты от Finik после возврата со страницы оплаты. */
 const POLL_MS = 3000;
@@ -39,7 +40,6 @@ function useCountdown(deadline: string | null) {
  */
 export function OrderView({ orderNumber }: { orderNumber: string }) {
   const t = useTranslations('orderPage');
-  const ta = useTranslations('auth');
   const td = useTranslations('pages.delivery');
   const locale = useLocale();
   const pathname = usePathname();
@@ -91,17 +91,7 @@ export function OrderView({ orderNumber }: { orderNumber: string }) {
   );
 
   if (status === 'guest') {
-    return (
-      <div className="card mt-8 max-w-xl p-8">
-        <p className="text-sm">{t('signIn')}</p>
-        <Link
-          href={`/login?next=${encodeURIComponent(pathname)}`}
-          className={buttonClasses('primary', 'mt-5')}
-        >
-          {ta('toLogin')}
-        </Link>
-      </div>
-    );
+    return <GuestPrompt reason={t('signIn')} next={pathname} />;
   }
   if (missing) return <p className="card mt-8 p-8 text-sm">{t('notFound')}</p>;
   if (!order)

@@ -26,7 +26,17 @@ const nav = (page: Page) => page.getByTestId('account-nav');
 test.describe('account', () => {
   test('asks guests to sign in', async ({ page }) => {
     await page.goto('/ky/account/orders');
-    await expect(page.getByText('Жеке кабинетти ачуу үчүн кириңиз.')).toBeVisible();
+    const prompt = page.getByTestId('guest-prompt');
+    await expect(prompt.getByText('Жеке кабинетти ачуу үчүн кириңиз.')).toBeVisible();
+    // Войти и создать аккаунт — с возвратом на ту же страницу
+    await expect(prompt.getByRole('link', { name: 'Кирүү' })).toHaveAttribute(
+      'href',
+      '/ky/login?next=%2Faccount%2Forders',
+    );
+    await expect(prompt.getByRole('link', { name: 'Аккаунт түзүү' })).toHaveAttribute(
+      'href',
+      '/ky/register?next=%2Faccount%2Forders',
+    );
   });
 
   test('overview, profile, language and password', async ({ page, request }, info) => {
@@ -45,7 +55,9 @@ test.describe('account', () => {
     await form.getByRole('button', { name: 'Сохранить' }).click();
     await expect(form.getByText('Укажите телефон в формате')).toBeVisible();
     await form.getByLabel('Телефон').fill('+996 700 555 777');
-    await form.getByLabel('Язык писем и уведомлений').selectOption('ky');
+    // Свой выпадающий список: открыть и выбрать пункт
+    await form.getByRole('combobox', { name: 'Язык писем и уведомлений' }).click();
+    await form.getByRole('option', { name: /Кырг/ }).click();
     await form.getByRole('button', { name: 'Сохранить' }).click();
     await expect(form.getByText('Профиль сохранён')).toBeVisible();
     await page.reload();
@@ -53,8 +65,8 @@ test.describe('account', () => {
       '+996 700 555 777',
     );
     await expect(
-      page.getByTestId('profile-form').getByLabel('Язык писем и уведомлений'),
-    ).toHaveValue('ky');
+      page.getByTestId('profile-form').getByRole('combobox', { name: 'Язык писем и уведомлений' }),
+    ).toHaveText(/Кырг/);
 
     const password = page.getByTestId('password-form');
     await password.getByLabel('Текущий пароль', { exact: true }).fill('Wrong12345');

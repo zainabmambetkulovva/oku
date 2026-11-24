@@ -4,7 +4,8 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, usePathname } from '@/i18n/navigation';
-import { logout, useAuth } from '@/lib/auth';
+import { useAuth } from '@/lib/auth';
+import { requestLogout } from './logout-button';
 import { CloseIcon, MenuIcon } from '../ui/icons';
 import { LanguageSwitcher } from './language-switcher';
 import { LogoBadge } from './logo';
@@ -95,7 +96,10 @@ export function MobileMenu() {
                 {user && (
                   <button
                     type="button"
-                    onClick={() => void logout().then(() => setOpen(false))}
+                    onClick={() => {
+                      setOpen(false);
+                      requestLogout();
+                    }}
                     className="rounded-xl px-3 py-3 text-left text-base font-medium text-[#8a3524] hover:bg-beige"
                   >
                     {ta('logout')}{' '}

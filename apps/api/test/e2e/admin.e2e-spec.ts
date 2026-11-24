@@ -472,7 +472,7 @@ describe('Admin panel API (e2e)', () => {
       ).resolves.toEqual({ email: customer.email, created: false });
       await expect(
         t.prisma.user.findUniqueOrThrow({ where: { id: customer.id } }),
-      ).resolves.toMatchObject({ role: 'ADMIN' });
+      ).resolves.toMatchObject({ role: 'ADMIN', emailVerifiedAt: expect.any(Date) });
 
       await expect(
         createAdminCli(prisma, { email: 'owner@oku24.kg', password: 'Secret123' }),

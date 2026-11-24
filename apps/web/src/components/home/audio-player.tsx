@@ -9,6 +9,7 @@ import { formatClock } from '@/lib/format';
 import type { AudiobookDetails, StreamLink } from '@/lib/types';
 import { BookCover } from '../catalog/book-cover';
 import { BackIcon, ForwardIcon, LockIcon, PauseIcon, PlayIcon, VolumeIcon } from '../ui/icons';
+import { Select } from '../ui/select';
 
 const SPEEDS = [0.75, 1, 1.25, 1.5, 2];
 /** Как часто сохранять место прослушивания во время игры, мс. */
@@ -257,21 +258,14 @@ export function AudioPlayer({ audiobook }: { audiobook: AudiobookDetails }) {
             <ForwardIcon />
           </button>
           <div className="ml-auto flex items-center gap-2">
-            <label className="sr-only" htmlFor="player-speed">
-              {t('speed')}
-            </label>
-            <select
+            <Select
               id="player-speed"
-              value={speed}
-              onChange={(event) => setSpeed(Number(event.target.value))}
-              className="rounded-full border border-sand bg-milk px-3 py-1.5 text-xs font-semibold text-cocoa"
-            >
-              {SPEEDS.map((value) => (
-                <option key={value} value={value}>
-                  {value}×
-                </option>
-              ))}
-            </select>
+              size="sm"
+              ariaLabel={t('speed')}
+              value={String(speed)}
+              onChange={(next) => setSpeed(Number(next))}
+              options={SPEEDS.map((value) => ({ value: String(value), label: `${value}×` }))}
+            />
             <VolumeIcon className="hidden size-5 text-cocoa sm:block" />
             <input
               type="range"

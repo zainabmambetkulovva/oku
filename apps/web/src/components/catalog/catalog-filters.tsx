@@ -5,6 +5,7 @@ import { useEffect, useState, useTransition } from 'react';
 import { useRouter } from '@/i18n/navigation';
 import { LANGUAGES, type NormalizedParams, pageHref, SORTS } from '@/lib/catalog-params';
 import { SearchIcon } from '../ui/icons';
+import { Select } from '../ui/select';
 
 const control =
   'w-full rounded-full border border-sand bg-white/75 px-4 py-2.5 text-sm text-ink outline-none transition focus:border-gold focus:ring-2 focus:ring-gold/30';
@@ -80,56 +81,45 @@ export function CatalogFilters({
       {categories.length > 0 && (
         <label>
           <span className="sr-only">{t('category')}</span>
-          <select
+          <Select
             name="category"
+            ariaLabel={t('category')}
             value={params.category ?? ''}
-            onChange={(event) => go({ category: event.target.value || undefined })}
-            className={control}
-          >
-            <option value="">{t('allCategories')}</option>
-            {categories.map((category) => (
-              <option key={category.slug} value={category.slug}>
-                {category.name}
-              </option>
-            ))}
-          </select>
+            onChange={(next) => go({ category: next || undefined })}
+            options={[
+              { value: '', label: t('allCategories') },
+              ...categories.map((category) => ({ value: category.slug, label: category.name })),
+            ]}
+          />
         </label>
       )}
 
       <label>
         <span className="sr-only">{t('language')}</span>
-        <select
+        <Select
           name="language"
+          ariaLabel={t('language')}
           value={params.language ?? ''}
-          onChange={(event) =>
-            go({ language: (event.target.value || undefined) as NormalizedParams['language'] })
-          }
-          className={control}
-        >
-          <option value="">{t('anyLanguage')}</option>
-          {LANGUAGES.map((language) => (
-            <option key={language} value={language}>
-              {t(`languages.${language}`)}
-            </option>
-          ))}
-        </select>
+          onChange={(next) => go({ language: (next || undefined) as NormalizedParams['language'] })}
+          options={[
+            { value: '', label: t('anyLanguage') },
+            ...LANGUAGES.map((language) => ({
+              value: language,
+              label: t(`languages.${language}`),
+            })),
+          ]}
+        />
       </label>
 
       <label>
         <span className="sr-only">{t('sort')}</span>
-        <select
+        <Select
           name="sort"
+          ariaLabel={t('sort')}
           value={params.sort}
-          onChange={(event) => go({ sort: event.target.value as NormalizedParams['sort'] })}
-          className={control}
-          aria-label={t('sort')}
-        >
-          {SORTS.map((sort) => (
-            <option key={sort} value={sort}>
-              {t(`sorts.${sort}`)}
-            </option>
-          ))}
-        </select>
+          onChange={(next) => go({ sort: next as NormalizedParams['sort'] })}
+          options={SORTS.map((sort) => ({ value: sort, label: t(`sorts.${sort}`) }))}
+        />
       </label>
 
       <fieldset className="flex items-center gap-2 md:col-span-2 lg:col-span-2">

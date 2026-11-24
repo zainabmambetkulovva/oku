@@ -390,6 +390,16 @@
     @apply font-display text-cocoa;
     text-wrap: balance;
   }
+  /* Системные списки (остались в админке): та же стрелка и отступы, что у списков сайта */
+  select {
+    appearance: none;
+    padding-right: 2.5rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%236b4a35' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8l5 5 5-5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.9rem center;
+    background-size: 1rem;
+    cursor: pointer;
+  }
   :focus-visible {
     outline: 2px solid var(--color-gold);
     outline-offset: 2px;

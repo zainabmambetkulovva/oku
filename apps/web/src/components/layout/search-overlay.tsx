@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useRouter } from '@/i18n/navigation';
 import { apiFetchPage } from '@/lib/api';
 import { formatPrice } from '@/lib/format';
@@ -67,14 +68,16 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
   const value = query.trim();
   const empty = state === 'done' && results.books.length + results.audiobooks.length === 0;
 
-  return (
-    <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={t('title')}>
+  // Через портал в body: у шапки backdrop-filter, и без портала затемнение
+  // накрывало только полосу шапки, а не всю страницу
+  return createPortal(
+    <div className="fixed inset-0 z-[60]" role="dialog" aria-modal="true" aria-label={t('title')}>
       <button
         type="button"
         aria-label={t('title')}
         tabIndex={-1}
         onClick={onClose}
-        className="absolute inset-0 animate-[page-in_0.25s_ease-out] bg-cocoa/35 backdrop-blur-sm"
+        className="absolute inset-0 bg-cocoa/40 motion-safe:animate-[fade-in_0.25s_ease-out]"
       />
       <div className="relative mx-auto mt-3 w-[min(46rem,calc(100%-1.5rem))] animate-[page-in_0.35s_cubic-bezier(0.2,0.7,0.2,1)] overflow-hidden rounded-[1.8rem] border border-white/60 bg-[#fbebdd]/95 shadow-2xl sm:mt-20">
         <form
@@ -96,7 +99,7 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
             onChange={(event) => setQuery(event.target.value)}
             placeholder={t('placeholder')}
             aria-label={t('placeholder')}
-            className="w-full bg-transparent font-display text-xl text-cocoa outline-none placeholder:text-muted/70 [&::-webkit-search-cancel-button]:appearance-none"
+            className="w-full bg-transparent text-base font-medium text-ink outline-none placeholder:font-normal placeholder:text-muted [&::-webkit-search-cancel-button]:appearance-none"
           />
           <button
             type="button"
@@ -217,6 +220,7 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

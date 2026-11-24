@@ -7,6 +7,7 @@ import { AutoReveal } from '@/components/ui/auto-reveal';
 import { InteractionEffects } from '@/components/ui/interaction-effects';
 import { Toaster } from '@/components/ui/toaster';
 import { StoreSync } from '@/components/layout/store-sync';
+import { LogoutDialog } from '@/components/layout/logout-button';
 
 /** Страницы магазина: шапка, летающие бабочки и подвал. Админка — со своим макетом. */
 export default async function SiteLayout({ children }: { children: ReactNode }) {
@@ -30,6 +31,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
       <Footer />
       <Toaster />
       <StoreSync />
+      <LogoutDialog />
     </>
   );
 }

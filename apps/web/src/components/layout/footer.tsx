@@ -41,15 +41,17 @@ function FooterBook() {
       className="relative mx-auto mt-8 w-full max-w-[15rem] motion-safe:animate-float [animation-duration:8s] sm:max-w-[17rem] md:mx-0 lg:mt-6"
       aria-hidden="true"
     >
-      {/* тёплое свечение под книгой */}
-      <span className="absolute inset-x-[10%] top-[30%] bottom-[5%] rounded-full bg-gold/25 blur-2xl" />
+      {/* Свечение и тень под книгой — обычные градиенты, а не фильтры blur/drop-shadow:
+          на iPhone фильтры у плавающей картинки обрезались по её прямоугольнику */}
+      <span className="pointer-events-none absolute -inset-x-[18%] -top-[10%] -bottom-[30%] bg-[radial-gradient(ellipse_at_50%_55%,rgb(201_155_86/0.28),transparent_68%)]" />
+      <span className="pointer-events-none absolute inset-x-[2%] -bottom-[14%] h-[26%] bg-[radial-gradient(ellipse_at_50%_50%,rgb(0_0_0/0.55),transparent_70%)]" />
       <Image
         src={footerBook}
         alt=""
         width={1100}
         height={744}
         sizes="17rem"
-        className="relative h-auto w-full drop-shadow-[0_18px_22px_rgb(0_0_0/0.45)]"
+        className="relative h-auto w-full"
       />
       {SPARKS.map((spark) => (
         <span

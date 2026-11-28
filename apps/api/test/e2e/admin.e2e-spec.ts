@@ -494,6 +494,27 @@ describe('Admin panel API (e2e)', () => {
         t.prisma.user.findUniqueOrThrow({ where: { id: customer.id } }),
       ).resolves.toMatchObject({ role: 'ADMIN', emailVerifiedAt: expect.any(Date) });
 
+      // Забытый пароль: --reset-password задаёт новый и завершает старые входы
+      await t.prisma.user.update({
+        where: { id: customer.id },
+        data: { failedLoginAttempts: 7, lockedUntil: new Date(Date.now() + 3_600_000) },
+      });
+      await expect(
+        createAdminCli(prisma, {
+          email: customer.email,
+          password: 'BrandNew2026',
+          resetPassword: true,
+        }),
+      ).resolves.toEqual({ email: customer.email, created: false, passwordReset: true });
+      await t
+        .http()
+        .post(api('/auth/login'))
+        .send({ email: customer.email, password: 'BrandNew2026' })
+        .expect(200);
+      await expect(
+        createAdminCli(prisma, { email: customer.email, password: 'short', resetPassword: true }),
+      ).rejects.toThrow(/at least 8/);
+
       await expect(
         createAdminCli(prisma, { email: 'owner@oku24.kg', password: 'Secret123' }),
       ).resolves.toEqual({ email: 'owner@oku24.kg', created: true });

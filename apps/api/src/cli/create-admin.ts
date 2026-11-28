@@ -4,6 +4,7 @@
  *
  *   pnpm admin:create --email owner@oku24.kg                      # существующий пользователь
  *   pnpm admin:create --email owner@oku24.kg --password 'Secret123' # создать нового
+ *   pnpm admin:create --email owner@oku24.kg --reset-password       # новый пароль (из ADMIN_PASSWORD)
  *
  * Пароль можно передать и через переменную ADMIN_PASSWORD — так он не попадает
  * в строку команды (её печатают pnpm и логи CI).
@@ -18,11 +19,19 @@ const BCRYPT_ROUNDS = 12;
 export interface CreateAdminResult {
   email: string;
   created: boolean;
+  /** Пароль существующего пользователя был заменён (--reset-password) */
+  passwordReset?: boolean;
+}
+
+function assertStrongPassword(password: string): void {
+  if (password.length < 8 || !/\p{L}/u.test(password) || !/\d/.test(password)) {
+    throw new Error('Password must be at least 8 characters and contain a letter and a digit');
+  }
 }
 
 export async function createAdmin(
   prisma: PrismaClient,
-  options: { email: string; password?: string },
+  options: { email: string; password?: string; resetPassword?: boolean },
 ): Promise<CreateAdminResult> {
   const email = options.email.trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -31,6 +40,12 @@ export async function createAdmin(
 
   const existing = await prisma.user.findUnique({ where: { email } });
   if (existing) {
+    const resetPassword = Boolean(options.resetPassword);
+    if (resetPassword && !options.password) {
+      throw new Error('--reset-password needs a password (--password or ADMIN_PASSWORD)');
+    }
+    if (resetPassword && options.password) assertStrongPassword(options.password);
+
     await prisma.user.update({
       where: { id: existing.id },
       // Владелец сам назначает администратора по этой почте — считаем её подтверждённой
@@ -39,18 +54,30 @@ export async function createAdmin(
         status: 'ACTIVE',
         deletedAt: null,
         emailVerifiedAt: existing.emailVerifiedAt ?? new Date(),
+        // Забытый пароль: задаём новый, снимаем блокировку после неудачных попыток
+        ...(resetPassword &&
+          options.password && {
+            passwordHash: await hash(options.password, BCRYPT_ROUNDS),
+            failedLoginAttempts: 0,
+            lockedUntil: null,
+          }),
       },
     });
-    return { email, created: false };
+    if (resetPassword) {
+      // Старые входы со старым паролем завершаются
+      await prisma.session.updateMany({
+        where: { userId: existing.id, revokedAt: null },
+        data: { revokedAt: new Date() },
+      });
+    }
+    return { email, created: false, ...(resetPassword && { passwordReset: true }) };
   }
 
   if (!options.password) {
     throw new Error(`User ${email} not found: register first or pass --password`);
   }
   const password = options.password;
-  if (password.length < 8 || !/\p{L}/u.test(password) || !/\d/.test(password)) {
-    throw new Error('Password must be at least 8 characters and contain a letter and a digit');
-  }
+  assertStrongPassword(password);
 
   await prisma.user.create({
     data: {
@@ -79,11 +106,14 @@ async function main(): Promise<void> {
   const prisma = new PrismaClient();
   try {
     const password = argument('password') ?? (process.env.ADMIN_PASSWORD || undefined);
-    const result = await createAdmin(prisma, { email, password });
+    const resetPassword = process.argv.includes('--reset-password');
+    const result = await createAdmin(prisma, { email, password, resetPassword });
     console.log(
       result.created
         ? `Administrator ${result.email} created`
-        : `User ${result.email} is now an administrator`,
+        : result.passwordReset
+          ? `User ${result.email} is now an administrator, password changed`
+          : `User ${result.email} is now an administrator`,
     );
   } finally {
     await prisma.$disconnect();

@@ -275,6 +275,11 @@ export function FeaturedShelf({
                   }}
                 >
                   <span className={`relative block ${isActive && !reduced ? 'animate-float' : ''}`}>
+                    {/* Тень под книгой — градиент, а не drop-shadow: на iPhone тень-фильтр обрезалась */}
+                    <span
+                      className="pointer-events-none absolute inset-x-[-6%] -bottom-[7%] h-[16%] bg-[radial-gradient(ellipse_at_50%_50%,rgb(43_29_21/0.5),transparent_70%)]"
+                      aria-hidden="true"
+                    />
                     <img
                       src={item.cover.src}
                       alt={isActive ? item.cover.title : ''}
@@ -283,7 +288,7 @@ export function FeaturedShelf({
                       loading="lazy"
                       decoding="async"
                       draggable={false}
-                      className="h-auto w-full drop-shadow-[0_22px_24px_rgb(43_29_21/0.45)]"
+                      className="relative h-auto w-full"
                     />
                     {item.audiobook && (
                       <span

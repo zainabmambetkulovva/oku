@@ -19,7 +19,8 @@ export async function Header() {
 
   return (
     <header className="sticky top-0 z-40 bg-[#fbe8d8]/75 backdrop-blur-md supports-[backdrop-filter]:bg-[#fbe8d8]/55">
-      <div className="container-page relative flex h-16 items-center gap-3 lg:h-[4.75rem]">
+      {/* Шапка шире основного содержимого: логотип ближе к левому краю, значки — к правому */}
+      <div className="relative mx-auto flex h-16 w-full max-w-[112rem] items-center gap-3 px-4 sm:px-6 lg:h-[4.75rem] lg:px-10 xl:px-14">
         <Link href="/" className="flex items-center gap-2.5" aria-label="OKU24">
           <LogoBadge className="size-10 drop-shadow-sm transition-transform hover:scale-105 lg:size-12" />
         </Link>

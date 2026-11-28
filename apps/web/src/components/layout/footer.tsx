@@ -28,10 +28,10 @@ function WhatsAppIcon({ className = 'size-4' }: { className?: string }) {
 
 /** Искры над летящей страницей: позиции в процентах от картинки книги. */
 const SPARKS = [
-  { left: '79%', top: '7%', size: 22, delay: '0s' },
-  { left: '87%', top: '-1%', size: 12, delay: '0.9s' },
-  { left: '90%', top: '10%', size: 8, delay: '1.7s' },
-  { left: '85%', top: '15%', size: 6, delay: '0.4s' },
+  { left: '82%', top: '3%', size: 22, delay: '0s' },
+  { left: '89%', top: '-3%', size: 12, delay: '0.9s' },
+  { left: '91%', top: '9%', size: 8, delay: '1.7s' },
+  { left: '86%', top: '15%', size: 6, delay: '0.4s' },
 ];
 
 /** Раскрытая книга в подвале: медленно парит, над страницей мерцают искры. */
@@ -47,7 +47,7 @@ function FooterBook() {
         src={footerBook}
         alt=""
         width={900}
-        height={638}
+        height={616}
         sizes="17rem"
         className="relative h-auto w-full drop-shadow-[0_18px_22px_rgb(0_0_0/0.45)]"
       />

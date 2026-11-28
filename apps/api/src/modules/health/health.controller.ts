@@ -2,6 +2,8 @@ import { Controller, Get, ServiceUnavailableException } from '@nestjs/common';
 import { Public } from '../../common/decorators/public.decorator';
 import { ApiOkResponse, ApiServiceUnavailableResponse, ApiTags } from '@nestjs/swagger';
 import { SkipThrottle } from '@nestjs/throttler';
+import { ConfigService } from '@nestjs/config';
+import { Env } from '../../config/env';
 import { PrismaService } from '../../prisma/prisma.service';
 
 @ApiTags('health')
@@ -9,7 +11,10 @@ import { PrismaService } from '../../prisma/prisma.service';
 @Public()
 @Controller('health')
 export class HealthController {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly config: ConfigService<Env, true>,
+  ) {}
 
   @Get()
   @ApiOkResponse({ description: 'Приложение и база данных работают' })
@@ -25,6 +30,14 @@ export class HealthController {
       status: 'ok',
       database: 'up',
       uptimeSeconds: Math.round(process.uptime()),
+      // Что включено — только режимы и «да/нет», без ключей и адресов.
+      // mail: log — письма НЕ отправляются, только пишутся в журнал сервера
+      services: {
+        mail: this.config.get('MAIL_TRANSPORT', { infer: true }),
+        payments: this.config.get('PAYMENT_PROVIDER', { infer: true }),
+        googleLogin: Boolean(this.config.get('GOOGLE_CLIENT_ID', { infer: true })),
+        fileStorage: Boolean(this.config.get('S3_PUBLIC_BUCKET', { infer: true })),
+      },
     };
   }
 }

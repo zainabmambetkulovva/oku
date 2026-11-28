@@ -15,7 +15,17 @@ describe('Application (e2e)', () => {
     const response = await t.http().get('/api/v1/health').expect(200);
 
     expect(response.body).toEqual({
-      data: { status: 'ok', database: 'up', uptimeSeconds: expect.any(Number) },
+      data: {
+        status: 'ok',
+        database: 'up',
+        uptimeSeconds: expect.any(Number),
+        services: {
+          mail: 'log',
+          payments: 'test',
+          googleLogin: expect.any(Boolean),
+          fileStorage: expect.any(Boolean),
+        },
+      },
     });
   });
 

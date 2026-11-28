@@ -28,7 +28,7 @@ function WhatsAppIcon({ className = 'size-4' }: { className?: string }) {
 
 /** Искры над летящей страницей: позиции в процентах от картинки книги. */
 const SPARKS = [
-  { left: '82%', top: '3%', size: 22, delay: '0s' },
+  { left: '80%', top: '2%', size: 22, delay: '0s' },
   { left: '89%', top: '-3%', size: 12, delay: '0.9s' },
   { left: '91%', top: '9%', size: 8, delay: '1.7s' },
   { left: '86%', top: '15%', size: 6, delay: '0.4s' },
@@ -46,8 +46,8 @@ function FooterBook() {
       <Image
         src={footerBook}
         alt=""
-        width={900}
-        height={616}
+        width={1100}
+        height={744}
         sizes="17rem"
         className="relative h-auto w-full drop-shadow-[0_18px_22px_rgb(0_0_0/0.45)]"
       />

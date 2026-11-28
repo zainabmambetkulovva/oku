@@ -257,8 +257,21 @@ pnpm dev:api
 1. Создать два бакета: публичный (обложки) и закрытый (аудио).
 2. Публичный бакет: разрешить анонимное чтение и поставить перед ним CDN; адрес CDN — в `MEDIA_PUBLIC_BASE_URL`.
 3. Закрытый бакет: без публичного доступа.
-4. Для загрузки из браузера разрешить CORS на публичном и закрытом бакетах: метод `POST`, origin — адрес админки. Для воспроизведения аудио на закрытом бакете — метод `GET` (и заголовок `Range`), origin — адрес сайта.
+4. Для загрузки из браузера разрешить CORS на публичном и закрытом бакетах: методы `PUT` и `GET`, заголовок `Content-Type` (для аудио ещё `Range`), origin — адрес сайта. Админка загружает файлы методом PUT по подписанной ссылке, в подпись входят тип и точный размер файла.
 5. Создать ключи доступа только к этим двум бакетам.
+
+### Cloudflare R2 (бесплатно до 10 ГБ, скачивание бесплатно)
+
+1. https://dash.cloudflare.com → R2 Object Storage → включить R2 (бесплатный план; Cloudflare просит привязать карту, списаний в пределах лимитов нет).
+2. Create bucket `oku24-media` (обложки) и `oku24-audio` (аудио), регион Automatic.
+3. `oku24-media` → Settings → Public access → **R2.dev subdomain → Allow**. Скопировать адрес вида `https://pub-….r2.dev` — это `MEDIA_PUBLIC_BASE_URL`. `oku24-audio` оставить закрытым.
+4. В обоих бакетах Settings → CORS policy:
+   ```json
+   [{ "AllowedOrigins": ["https://oku-24.vercel.app"], "AllowedMethods": ["GET", "PUT", "HEAD"], "AllowedHeaders": ["Content-Type", "Range"], "ExposeHeaders": ["ETag", "Content-Length", "Content-Range"], "MaxAgeSeconds": 3600 }]
+   ```
+5. R2 → Manage R2 API Tokens → Create API token: права **Object Read & Write**, только бакеты `oku24-media` и `oku24-audio`. Скопировать Access Key ID, Secret Access Key и адрес `https://<ACCOUNT_ID>.r2.cloudflarestorage.com`.
+6. Vercel → Environment Variables (Production): `S3_ENDPOINT` — адрес из шага 5, `S3_REGION=auto`, `S3_FORCE_PATH_STYLE=true`, `S3_PUBLIC_BUCKET=oku24-media`, `S3_PRIVATE_BUCKET=oku24-audio`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `MEDIA_PUBLIC_BASE_URL` — адрес из шага 3. Redeploy.
+7. Проверка: `SITE/api/v1/health` → `"fileStorage":true`; в админке загрузить обложку книги.
 
 Локально вместо S3 работает SeaweedFS из `docker/docker-compose.yml` (`http://localhost:8333`), учётные данные — `docker/seaweedfs/s3.json`.
 

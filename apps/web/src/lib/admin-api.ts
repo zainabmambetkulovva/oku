@@ -451,14 +451,16 @@ export const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
 interface PresignedUpload {
+  method: 'PUT';
   url: string;
-  fields: Record<string, string>;
+  headers: Record<string, string>;
   key: string;
 }
 
 /**
- * Загрузка файла напрямую в хранилище: сервер выдаёт подписанную форму,
- * браузер отправляет файл (с прогрессом), возвращается ключ для сохранения в товаре.
+ * Загрузка файла напрямую в хранилище: сервер выдаёт подписанную ссылку,
+ * браузер отправляет файл методом PUT (с прогрессом), возвращается ключ для
+ * сохранения в товаре. Работает с AWS S3, Cloudflare R2, Backblaze B2 и др.
  */
 export async function uploadFile(
   kind: UploadKind,
@@ -469,13 +471,12 @@ export async function uploadFile(
     method: 'POST',
     ...json({ kind, contentType: file.type, size: file.size }),
   });
-  const form = new FormData();
-  for (const [name, value] of Object.entries(upload.fields)) form.append(name, value);
-  form.append('file', file);
-
   await new Promise<void>((resolve, reject) => {
     const request = new XMLHttpRequest();
-    request.open('POST', upload.url);
+    request.open(upload.method, upload.url);
+    for (const [name, value] of Object.entries(upload.headers)) {
+      request.setRequestHeader(name, value);
+    }
     request.upload.onprogress = (event) => {
       if (event.lengthComputable) onProgress?.(Math.round((event.loaded / event.total) * 100));
     };
@@ -484,7 +485,7 @@ export async function uploadFile(
         ? resolve()
         : reject(new Error(`Upload failed with status ${request.status}`));
     request.onerror = () => reject(new Error('Upload failed'));
-    request.send(form);
+    request.send(file);
   });
   onProgress?.(100);
   return upload.key;

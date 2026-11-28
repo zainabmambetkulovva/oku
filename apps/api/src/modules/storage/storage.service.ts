@@ -9,23 +9,30 @@ import { ConfigService } from '@nestjs/config';
 import {
   CreateBucketCommand,
   GetObjectCommand,
+  PutObjectCommand,
   HeadBucketCommand,
   HeadObjectCommand,
   NotFound,
   S3Client,
   S3ServiceException,
 } from '@aws-sdk/client-s3';
-import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { randomUUID } from 'crypto';
 import { Env } from '../../config/env';
 import { type UploadKind, uploadRules } from './upload-kinds';
 
+/**
+ * Подписанная ссылка для загрузки файла напрямую в хранилище: PUT файла на url
+ * с заголовками headers. Подпись включает тип и точный размер файла — хранилище
+ * отклонит файл другого типа или размера. Такой способ (в отличие от POST-формы)
+ * поддерживают все S3-совместимые хранилища: AWS S3, Cloudflare R2, Backblaze B2,
+ * Yandex Object Storage, SeaweedFS/MinIO.
+ */
 export interface PresignedUpload {
-  /** Адрес, на который браузер отправляет форму (multipart/form-data, POST) */
+  method: 'PUT';
   url: string;
-  /** Поля формы — отправляются как есть, файл добавляется последним полем "file" */
-  fields: Record<string, string>;
+  /** Заголовки, которые нужно отправить вместе с файлом (Content-Type) */
+  headers: Record<string, string>;
   /** Ключ файла — передаётся в админку при сохранении товара */
   key: string;
   /** Максимальный размер файла в байтах — заявленный при запросе */
@@ -60,6 +67,10 @@ export class StorageService implements OnModuleInit {
         endpoint: config.get('S3_ENDPOINT', { infer: true }),
         region: config.get('S3_REGION', { infer: true }),
         forcePathStyle: config.get('S3_FORCE_PATH_STYLE', { infer: true }),
+        // Без автоматических контрольных сумм: иначе SDK кладёт в подписанную ссылку
+        // сумму пустого тела, и Cloudflare R2 / SeaweedFS отклоняют загрузку (BadDigest)
+        requestChecksumCalculation: 'WHEN_REQUIRED',
+        responseChecksumValidation: 'WHEN_REQUIRED',
         credentials: {
           accessKeyId: config.get('S3_ACCESS_KEY_ID', { infer: true }) ?? '',
           secretAccessKey: config.get('S3_SECRET_ACCESS_KEY', { infer: true }) ?? '',
@@ -118,21 +129,25 @@ export class StorageService implements OnModuleInit {
     const month = `${now.getUTCFullYear()}/${String(now.getUTCMonth() + 1).padStart(2, '0')}`;
     const key = `${rules.prefix}/${month}/${randomUUID()}.${extension}`;
 
-    const { url, fields } = await createPresignedPost(client, {
-      Bucket: this.buckets[rules.visibility],
-      Key: key,
-      Conditions: [
-        // Хранилище не примет файл больше заявленного размера
-        ['content-length-range', 1, size],
-        ['eq', '$Content-Type', contentType],
-      ],
-      Fields: { 'Content-Type': contentType },
-      Expires: UPLOAD_URL_TTL_SECONDS,
-    });
+    const url = await getSignedUrl(
+      client,
+      new PutObjectCommand({
+        Bucket: this.buckets[rules.visibility],
+        Key: key,
+        ContentType: contentType,
+        ContentLength: size,
+      }),
+      {
+        expiresIn: UPLOAD_URL_TTL_SECONDS,
+        // Тип и размер входят в подпись: файл другого типа или размера не примут
+        signableHeaders: new Set(['content-type', 'content-length']),
+      },
+    );
 
     return {
+      method: 'PUT',
       url,
-      fields,
+      headers: { 'Content-Type': contentType },
       key,
       maxBytes: size,
       expiresAt: new Date(now.getTime() + UPLOAD_URL_TTL_SECONDS * 1000).toISOString(),

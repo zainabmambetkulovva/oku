@@ -49,9 +49,6 @@ importers:
       '@aws-sdk/client-s3':
         specifier: ^3.1162.0
         version: 3.1162.0
-      '@aws-sdk/s3-presigned-post':
-        specifier: ^3.1162.0
-        version: 3.1162.0
       '@aws-sdk/s3-request-presigner':
         specifier: ^3.1162.0
         version: 3.1162.0
@@ -367,10 +364,6 @@ packages:
 
   '@aws-sdk/nested-clients@3.998.0':
     resolution: {integrity: sha512-aOD1oQVWG6UjOOEdp0MsrWE93vG8pPbvtymmeNtglGxAARplh1wzhHs4npqtY5JN5GBSrTaLbn1hQQ3W2Lk8ow==}
-    engines: {node: '>=20.0.0'}
-
-  '@aws-sdk/s3-presigned-post@3.1162.0':
-    resolution: {integrity: sha512-Yv+8WE4vxe6TL8EHKD/oLCd9ku4ZWX4zwsCDVkWayD1xSH7ydy7wrFIBSi1KbWX3CW2KArJ153y/IKUQDyD34w==}
     engines: {node: '>=20.0.0'}
 
   '@aws-sdk/s3-request-presigner@3.1162.0':
@@ -5386,16 +5379,6 @@ snapshots:
       '@smithy/core': 3.39.0
       '@smithy/fetch-http-handler': 5.8.0
       '@smithy/node-http-handler': 4.14.2
-      '@smithy/types': 4.20.0
-      tslib: 2.9.1
-
-  '@aws-sdk/s3-presigned-post@3.1162.0':
-    dependencies:
-      '@aws-sdk/client-s3': 3.1162.0
-      '@aws-sdk/core': 3.980.0
-      '@aws-sdk/types': 3.975.0
-      '@smithy/core': 3.39.0
-      '@smithy/signature-v4': 5.7.5
       '@smithy/types': 4.20.0
       tslib: 2.9.1
 

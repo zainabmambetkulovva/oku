@@ -2,7 +2,7 @@ import {
   bearer,
   createAdmin,
   createTestApp,
-  postToStorage,
+  putToStorage,
   registerUser,
   RegisteredUser,
   resetState,
@@ -139,8 +139,9 @@ describe('Admin catalog (e2e)', () => {
         .post('/admin/uploads', { kind: 'book-cover', contentType: 'image/webp', size: 1000 })
         .expect(201);
       expect(response.body.data).toMatchObject({
+        method: 'PUT',
         url: expect.any(String),
-        fields: expect.objectContaining({ 'Content-Type': 'image/webp' }),
+        headers: { 'Content-Type': 'image/webp' },
         key: expect.stringMatching(/^books\/covers\/\d{4}\/\d{2}\/[0-9a-f-]{36}\.webp$/),
         maxBytes: 1000,
       });
@@ -150,13 +151,14 @@ describe('Admin catalog (e2e)', () => {
       const response = await as(admin)
         .post('/admin/uploads', { kind: 'book-cover', contentType: 'image/png', size: 100 })
         .expect(201);
-      const { url, fields } = response.body.data;
+      const { url, headers } = response.body.data;
 
-      expect(await postToStorage(url, fields, 'image/png', 500)).toBeGreaterThanOrEqual(400);
+      // Размер и тип входят в подпись ссылки
+      expect(await putToStorage(url, headers, 500)).toBeGreaterThanOrEqual(400);
       expect(
-        await postToStorage(url, { ...fields, 'Content-Type': 'text/html' }, 'text/html', 50),
+        await putToStorage(url, { ...headers, 'Content-Type': 'text/html' }, 100),
       ).toBeGreaterThanOrEqual(400);
-      expect(await postToStorage(url, fields, 'image/png', 100)).toBeLessThan(300);
+      expect(await putToStorage(url, headers, 100)).toBeLessThan(300);
     });
   });
 

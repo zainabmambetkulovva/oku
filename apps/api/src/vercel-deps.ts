@@ -9,7 +9,6 @@
  * (это проверяет vercel-deps.spec.ts).
  */
 import '@aws-sdk/client-s3';
-import '@aws-sdk/s3-presigned-post';
 import '@aws-sdk/s3-request-presigner';
 import '@nestjs/common';
 import '@nestjs/config';

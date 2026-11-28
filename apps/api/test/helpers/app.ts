@@ -108,7 +108,7 @@ export async function createAdmin(t: TestApp): Promise<RegisteredUser> {
 
 /**
  * Загрузка файла так, как это делает админка: подписанная форма от API,
- * затем POST файла напрямую в хранилище. Возвращает ключ файла.
+ * затем PUT файла напрямую в хранилище. Возвращает ключ файла.
  */
 export async function uploadFile(
   t: TestApp,
@@ -125,30 +125,29 @@ export async function uploadFile(
     .set(bearer(token))
     .send({ kind, contentType, size: declaredSize })
     .expect(201);
-  const { url, fields, key } = response.body.data as {
+  const { url, headers, key } = response.body.data as {
     url: string;
-    fields: Record<string, string>;
+    headers: Record<string, string>;
     key: string;
   };
 
-  const status = await postToStorage(url, fields, contentType, bytes);
+  const status = await putToStorage(url, headers, bytes);
   if (status >= 300) {
     throw new Error(`Upload to storage failed with status ${status}`);
   }
   return key;
 }
 
-export async function postToStorage(
+/** PUT файла по подписанной ссылке, как это делает админка. Возвращает HTTP-статус. */
+export async function putToStorage(
   url: string,
-  fields: Record<string, string>,
-  contentType: string,
+  headers: Record<string, string>,
   bytes: number,
 ): Promise<number> {
-  const form = new FormData();
-  for (const [name, value] of Object.entries(fields)) {
-    form.append(name, value);
-  }
-  form.append('file', new Blob([Buffer.alloc(bytes, 7)], { type: contentType }), 'file');
-  const response = await fetch(url, { method: 'POST', body: form });
+  const response = await fetch(url, {
+    method: 'PUT',
+    headers,
+    body: Buffer.alloc(bytes, 7),
+  });
   return response.status;
 }

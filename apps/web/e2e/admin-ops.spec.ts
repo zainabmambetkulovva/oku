@@ -76,8 +76,8 @@ test.describe('admin operations', () => {
     await expect(row).toContainText(buyer.email);
     await row.click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(buyer.email);
-    page.once('dialog', (dialog) => dialog.accept());
     await page.getByTestId('user-actions').getByRole('button', { name: 'Заблокировать' }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Да' }).click();
     await expect(page.getByText('Статус изменён')).toBeVisible();
     // Заблокированный не может войти
     const login = await request.post(`${API}/auth/login`, {

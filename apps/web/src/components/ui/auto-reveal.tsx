@@ -46,7 +46,10 @@ export function AutoReveal() {
         }
         if (queue.length && !frame) frame = requestAnimationFrame(flush);
       },
-      { rootMargin: '0px 0px -6% 0px' },
+      // Элемент сдвинут вниз на 18px (стартовая позиция анимации), поэтому область
+      // наблюдения чуть больше экрана: иначе текст у нижнего края оставался невидимым,
+      // пока человек не прокрутит страницу
+      { rootMargin: '0px 0px 48px 0px' },
     );
 
     const mark = (element: Element) => {

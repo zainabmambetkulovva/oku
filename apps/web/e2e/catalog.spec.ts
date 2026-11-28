@@ -95,10 +95,13 @@ test.describe('product pages', () => {
     ).toBeDisabled();
   });
 
-  test('buy now goes to the cart', async ({ page }) => {
+  test('buy now goes straight to checkout (guests are asked to sign in there)', async ({
+    page,
+  }) => {
     await page.goto('/ru/books/jamila');
     await page.getByTestId('purchase-box').getByRole('button', { name: 'Купить сейчас' }).click();
-    await expect(page).toHaveURL(/\/ru\/cart/);
+    await expect(page).toHaveURL(/\/ru\/checkout/);
+    await expect(page.getByTestId('guest-prompt')).toBeVisible();
   });
 
   test('reviews invite guests to sign in and list similar books', async ({ page }) => {

@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { inputClass, ListState, PageHeader, Pager } from '@/components/admin/ui';
 import { Link } from '@/i18n/navigation';
 import { adminApi } from '@/lib/admin-api';
+import { confirmDialog } from '@/components/ui/confirm-dialog';
 
 /** Модерация отзывов: скрыть, вернуть, удалить; фильтр по жалобам и статусу. */
 export default function AdminReviewsPage() {
@@ -139,9 +140,10 @@ export default function AdminReviewsPage() {
                       <button
                         type="button"
                         className="text-[#8a3524] underline"
-                        onClick={() =>
-                          window.confirm(t('deleteConfirm')) && remove.mutate(review.id)
-                        }
+                        onClick={async () => {
+                          if (await confirmDialog({ message: t('deleteConfirm'), tone: 'danger' }))
+                            remove.mutate(review.id);
+                        }}
                       >
                         {t('delete')}
                       </button>

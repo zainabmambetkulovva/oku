@@ -11,12 +11,13 @@ on:
   workflow_dispatch:
     inputs:
       task:
-        description: 'Что сделать: status — показать состояние миграций, migrate — применить миграции, create-admin — назначить администратора'
+        description: 'Что сделать: status — состояние миграций, migrate — применить миграции, create-admin — назначить администратора, create-categories — создать официальные категории'
         type: choice
         options:
           - status
           - migrate
           - create-admin
+          - create-categories
         default: status
       admin_email:
         description: 'Email администратора (только для create-admin)'
@@ -81,3 +82,7 @@ jobs:
             exit 1
           fi
           pnpm --filter @oku_24/api admin:create --email "$ADMIN_EMAIL"
+
+      - name: Create official categories
+        if: inputs.task == 'create-categories'
+        run: pnpm --filter @oku_24/api categories:create

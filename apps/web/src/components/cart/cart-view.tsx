@@ -11,6 +11,7 @@ import { cartCount, cartSubtotal, type GuestCartItem, useCart } from '@/store/ca
 import { useToasts } from '@/store/toast';
 import { BookCover } from '../catalog/book-cover';
 import { buttonClasses } from '../ui/button';
+import { confirmDialog } from '@/components/ui/confirm-dialog';
 
 function CartLine({ item }: { item: GuestCartItem }) {
   const t = useTranslations('cartPage');
@@ -199,7 +200,9 @@ export function CartView({
         </ul>
         <button
           type="button"
-          onClick={() => window.confirm(t('clearConfirm')) && clear()}
+          onClick={async () => {
+            if (await confirmDialog({ message: t('clearConfirm'), tone: 'danger' })) clear();
+          }}
           className="mt-5 text-sm font-semibold text-muted underline-offset-2 hover:text-[#8a3524] hover:underline"
         >
           {t('clear')}

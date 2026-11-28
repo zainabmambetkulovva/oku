@@ -111,12 +111,12 @@ test.describe('account', () => {
     await work.getByRole('button', { name: 'Сделать основным' }).click();
     await expect(work).toContainText('Основной');
 
-    page.once('dialog', (dialog) => dialog.accept());
     await page
       .getByTestId('address')
       .filter({ hasText: 'Дом' })
       .getByRole('button', { name: 'Удалить' })
       .click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Да' }).click();
     await expect(page.getByTestId('address')).toHaveCount(1);
 
     // При оформлении сохранённый адрес предлагается сразу

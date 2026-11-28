@@ -145,8 +145,8 @@ test.describe('checkout', () => {
     await expect(page.getByTestId('pay')).toBeVisible();
     await expect(page.getByTestId('countdown')).toContainText('Осталось');
 
-    page.once('dialog', (dialog) => dialog.accept());
     await page.getByRole('button', { name: 'Отменить заказ' }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Да' }).click();
     await expect(page.getByTestId('order-status')).toHaveText('Отменён');
     await expect(page.getByTestId('pay')).toHaveCount(0);
   });

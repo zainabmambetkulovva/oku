@@ -11,6 +11,7 @@ import { ApiRequestError } from '@/lib/api';
 import { adminApi, type AdminUser } from '@/lib/admin-api';
 import { useAuth } from '@/lib/auth';
 import { formatPrice } from '@/lib/format';
+import { confirmDialog } from '@/components/ui/confirm-dialog';
 
 /** Карточка пользователя: статистика, заказы, блокировка, снятие блокировки входа, роль. */
 export default function AdminUserPage() {
@@ -123,10 +124,15 @@ export default function AdminUserPage() {
                   <Button
                     variant="outline"
                     disabled={update.isPending}
-                    onClick={() =>
-                      window.confirm(t('banConfirm', { email: data.email })) &&
-                      update.mutate({ status: 'BANNED' })
-                    }
+                    onClick={async () => {
+                      if (
+                        await confirmDialog({
+                          message: t('banConfirm', { email: data.email }),
+                          tone: 'danger',
+                        })
+                      )
+                        update.mutate({ status: 'BANNED' });
+                    }}
                   >
                     {t('ban')}
                   </Button>

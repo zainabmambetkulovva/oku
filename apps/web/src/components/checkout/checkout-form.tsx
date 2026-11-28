@@ -169,7 +169,17 @@ export function CheckoutForm({ deliveryOptions }: { deliveryOptions: DeliveryOpt
   const submit = async () => {
     setTouched(true);
     setError(null);
-    if (problems.length > 0) return;
+    if (problems.length > 0) {
+      // Ошибка может быть выше кнопки, за пределами экрана: показываем первое поле с ошибкой
+      requestAnimationFrame(() => {
+        const field = document.querySelector<HTMLElement>(
+          '[data-testid="checkout-form"] [aria-invalid="true"]',
+        );
+        field?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        field?.focus({ preventScroll: true });
+      });
+      return;
+    }
     setSubmitting(true);
     try {
       let savedId: string | undefined = needsAddress && addressId !== 'new' ? addressId : undefined;
@@ -294,6 +304,7 @@ export function CheckoutForm({ deliveryOptions }: { deliveryOptions: DeliveryOpt
                   value={o.method}
                   checked={method === o.method}
                   onChange={() => setMethod(o.method)}
+                  aria-invalid={invalid('method')}
                   className="mt-1 accent-[#3a2416]"
                 />
                 <span className="flex-1">

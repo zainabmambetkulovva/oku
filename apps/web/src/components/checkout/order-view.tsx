@@ -14,6 +14,8 @@ import { OrderStatusBadge } from './order-status';
 import { FormAlert } from '../auth/auth-card';
 import { Button, buttonClasses } from '../ui/button';
 import { GuestPrompt } from '../auth/guest-prompt';
+import { confirmDialog } from '@/components/ui/confirm-dialog';
+import { formatDate, formatTime } from '@/lib/dates';
 
 /** Сколько ждать подтверждения оплаты от Finik после возврата со страницы оплаты. */
 const POLL_MS = 3000;
@@ -97,11 +99,7 @@ export function OrderView({ orderNumber }: { orderNumber: string }) {
   if (!order)
     return <p className="mt-8 min-h-[60vh] animate-pulse text-sm text-muted">{t('loading')}</p>;
 
-  const dateFormat = new Intl.DateTimeFormat(locale === 'ky' ? 'ky-KG' : 'ru-RU', {
-    dateStyle: 'long',
-    timeStyle: 'short',
-    timeZone: 'Asia/Bishkek',
-  });
+  const dateFormat = { format: (value: Date) => formatDate(value, locale, { withTime: true }) };
   const isDigital = order.items.every((item) => item.productType === 'AUDIOBOOK');
   const isCash = order.paymentMethod === 'CASH';
   const lastPayment = order.payments.at(-1);
@@ -119,13 +117,7 @@ export function OrderView({ orderNumber }: { orderNumber: string }) {
         : order.status === 'CANCELLED' && expired
           ? 'CANCELLED_EXPIRED'
           : order.status;
-  const time = order.expiresAt
-    ? new Intl.DateTimeFormat('ru-RU', {
-        hour: '2-digit',
-        minute: '2-digit',
-        timeZone: 'Asia/Bishkek',
-      }).format(new Date(order.expiresAt))
-    : '';
+  const time = order.expiresAt ? formatTime(order.expiresAt) : '';
 
   const pay = async () => {
     setPaying(true);
@@ -144,7 +136,7 @@ export function OrderView({ orderNumber }: { orderNumber: string }) {
   };
 
   const cancel = async () => {
-    if (!window.confirm(t('cancelConfirm'))) return;
+    if (!(await confirmDialog({ message: t('cancelConfirm'), tone: 'danger' }))) return;
     setCancelling(true);
     try {
       setOrder(

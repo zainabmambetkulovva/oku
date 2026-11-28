@@ -7,6 +7,7 @@ import { ApiRequestError } from '@/lib/api';
 import { adminApi } from '@/lib/admin-api';
 import { Button } from '../ui/button';
 import { inputClass, Notice } from './ui';
+import { confirmDialog } from '@/components/ui/confirm-dialog';
 
 /** Ручная выдача и отзыв доступа к аудиокниге (подарок, компенсация). */
 export function AccessManager({ audiobookId }: { audiobookId: string }) {
@@ -109,10 +110,15 @@ export function AccessManager({ audiobookId }: { audiobookId: string }) {
               <button
                 type="button"
                 className="text-xs font-semibold text-[#8a3524] underline"
-                onClick={() =>
-                  window.confirm(t('revokeConfirm', { email: item.user.email })) &&
-                  revoke.mutate(item.user.id)
-                }
+                onClick={async () => {
+                  if (
+                    await confirmDialog({
+                      message: t('revokeConfirm', { email: item.user.email }),
+                      tone: 'danger',
+                    })
+                  )
+                    revoke.mutate(item.user.id);
+                }}
               >
                 {t('revoke')}
               </button>

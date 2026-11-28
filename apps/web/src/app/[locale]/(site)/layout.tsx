@@ -6,6 +6,7 @@ import { FlyingButterflies } from '@/components/ornaments/flying-butterflies';
 import { AutoReveal } from '@/components/ui/auto-reveal';
 import { InteractionEffects } from '@/components/ui/interaction-effects';
 import { Toaster } from '@/components/ui/toaster';
+import { ConfirmHost } from '@/components/ui/confirm-dialog';
 import { StoreSync } from '@/components/layout/store-sync';
 import { LogoutDialog } from '@/components/layout/logout-button';
 
@@ -32,6 +33,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
       <Toaster />
       <StoreSync />
       <LogoutDialog />
+      <ConfirmHost />
     </>
   );
 }

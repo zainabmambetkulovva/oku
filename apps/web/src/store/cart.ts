@@ -54,7 +54,8 @@ interface CartState {
   items: GuestCartItem[];
   /** guest — корзина в браузере; server — корзина аккаунта (здесь её копия) */
   mode: 'guest' | 'server';
-  add: (item: ProductInput, quantity?: number) => void;
+  /** Промис завершается, когда товар сохранён в корзине аккаунта (у гостя — сразу) */
+  add: (item: ProductInput, quantity?: number) => Promise<void>;
   setQuantity: (type: ProductType, id: string, quantity: number) => void;
   remove: (type: ProductType, id: string) => void;
   clear: () => void;
@@ -158,7 +159,7 @@ export const useCart = create<CartState>()(
               : [...before, { ...item, quantity: next }],
           });
           if (get().mode === 'server' && added > 0) {
-            void sync(
+            return sync(
               () =>
                 authFetch<ServerCart>('/cart/items', {
                   method: 'POST',
@@ -170,6 +171,7 @@ export const useCart = create<CartState>()(
               before,
             );
           }
+          return Promise.resolve();
         },
 
         setQuantity: (type, id, quantity) => {

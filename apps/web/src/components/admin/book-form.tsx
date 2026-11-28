@@ -12,6 +12,7 @@ import { adminApi, type AdminBook, type BookInput, type ProductStatus } from '@/
 import { Button, buttonClasses } from '../ui/button';
 import { ImageUpload } from './image-upload';
 import { Field, inputClass, Notice, StatusBadge } from './ui';
+import { confirmDialog } from '@/components/ui/confirm-dialog';
 
 const optionalInt = (min: number, max: number) =>
   z
@@ -212,8 +213,14 @@ export function BookForm({
               <button
                 type="button"
                 className="mt-2 text-xs font-semibold text-[#8a3524] underline"
-                onClick={() => {
-                  if (window.confirm(t('confirmDelete', { title: book.title }))) remove.mutate();
+                onClick={async () => {
+                  if (
+                    await confirmDialog({
+                      message: t('confirmDelete', { title: book.title }),
+                      tone: 'danger',
+                    })
+                  )
+                    remove.mutate();
                 }}
               >
                 {tc('delete')}

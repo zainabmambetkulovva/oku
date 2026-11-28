@@ -1,6 +1,7 @@
 import { PrismaClient } from '@prisma/client';
 import { randomUUID } from 'crypto';
 import { createAdmin as createAdminCli } from '../../src/cli/create-admin';
+import { createCategories as createCategoriesCli } from '../../src/cli/create-categories';
 import { OrderLifecycleService } from '../../src/modules/orders/order-lifecycle.service';
 import {
   signTestWebhook,
@@ -460,6 +461,25 @@ describe('Admin panel API (e2e)', () => {
       expect(lines).toHaveLength(3);
       expect(csv.text).toContain("'=cmd@example.kg");
       expect(csv.text).not.toContain('gone@example.kg');
+    });
+  });
+
+  describe('official categories (server command)', () => {
+    it('creates missing categories once and keeps existing ones', async () => {
+      const prisma = t.prisma as unknown as PrismaClient;
+      await t.prisma.category.create({ data: { slug: 'psychology', name: 'Психология (своя)' } });
+
+      await expect(createCategoriesCli(prisma)).resolves.toEqual({
+        created: ['self-development', 'islamic-literature', 'kids'],
+        existing: ['psychology'],
+      });
+      await expect(createCategoriesCli(prisma)).resolves.toEqual({
+        created: [],
+        existing: ['psychology', 'self-development', 'islamic-literature', 'kids'],
+      });
+      await expect(
+        t.prisma.category.findUniqueOrThrow({ where: { slug: 'psychology' } }),
+      ).resolves.toMatchObject({ name: 'Психология (своя)' });
     });
   });
 

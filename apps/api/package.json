@@ -25,7 +25,8 @@
     "prisma:migrate-deploy": "prisma migrate deploy",
     "prisma:seed": "prisma db seed",
     "prisma:studio": "prisma studio",
-    "admin:create": "ts-node src/cli/create-admin.ts"
+    "admin:create": "ts-node src/cli/create-admin.ts",
+    "categories:create": "ts-node src/cli/create-categories.ts"
   },
   "prisma": {
     "seed": "ts-node prisma/seed.ts"

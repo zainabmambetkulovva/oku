@@ -11,6 +11,7 @@ import { Field, inputClass, Notice, PageHeader } from '@/components/admin/ui';
 import { Button } from '@/components/ui/button';
 import { ApiRequestError } from '@/lib/api';
 import { adminApi, type AdminCategory } from '@/lib/admin-api';
+import { confirmDialog } from '@/components/ui/confirm-dialog';
 
 const schema = z.object({
   name: z.string().trim().min(1).max(100),
@@ -215,9 +216,14 @@ export default function CategoriesPage() {
                     <button
                       type="button"
                       className="text-[#8a3524] underline"
-                      onClick={() => {
+                      onClick={async () => {
                         setNotice(null);
-                        if (window.confirm(t('confirmDelete', { name: category.name })))
+                        if (
+                          await confirmDialog({
+                            message: t('confirmDelete', { name: category.name }),
+                            tone: 'danger',
+                          })
+                        )
                           remove.mutate(category.id);
                       }}
                     >

@@ -1,5 +1,7 @@
 'use client';
 
+import { confirmDialog } from '@/components/ui/confirm-dialog';
+
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
@@ -163,10 +165,15 @@ export function ChaptersManager({ audiobook }: { audiobook: AdminAudiobook }) {
             <button
               type="button"
               className="text-xs font-semibold text-[#8a3524] underline"
-              onClick={() =>
-                window.confirm(`${tc('delete')}: ${chapter.title}?`) &&
-                change.mutate(() => adminApi.deleteChapter(audiobook.id, chapter.id))
-              }
+              onClick={async () => {
+                if (
+                  await confirmDialog({
+                    message: `${tc('delete')}: ${chapter.title}?`,
+                    tone: 'danger',
+                  })
+                )
+                  change.mutate(() => adminApi.deleteChapter(audiobook.id, chapter.id));
+              }}
             >
               {tc('delete')}
             </button>

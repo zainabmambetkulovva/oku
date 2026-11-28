@@ -12,6 +12,7 @@ import { Button } from '../ui/button';
 import { SectionTitle } from './account-pages';
 import { useAccountQuery, useInvalidateAccount } from './use-account';
 import { Select } from '../ui/select';
+import { confirmDialog } from '@/components/ui/confirm-dialog';
 
 const PHONE = /^\+?[0-9\s\-()]{7,20}$/;
 
@@ -430,12 +431,12 @@ export function AddressBook() {
                 <button
                   type="button"
                   className="text-[#8a3524] underline"
-                  onClick={() =>
-                    window.confirm(t('deleteConfirm')) &&
-                    void authFetch(`/users/me/addresses/${address.id}`, { method: 'DELETE' }).then(
-                      reload,
-                    )
-                  }
+                  onClick={async () => {
+                    if (await confirmDialog({ message: t('deleteConfirm'), tone: 'danger' }))
+                      void authFetch(`/users/me/addresses/${address.id}`, {
+                        method: 'DELETE',
+                      }).then(reload);
+                  }}
                 >
                   {t('delete')}
                 </button>

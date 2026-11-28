@@ -11,6 +11,7 @@ import { ApiRequestError } from '@/lib/api';
 import { adminApi, type AdminOrder } from '@/lib/admin-api';
 import { formatPrice } from '@/lib/format';
 import { PICKUP } from '@/lib/site';
+import { confirmDialog } from '@/components/ui/confirm-dialog';
 
 type Action = 'PROCESSING' | 'SHIPPED' | 'COMPLETED' | 'CANCELLED' | 'REFUND';
 
@@ -137,15 +138,21 @@ export default function AdminOrderPage() {
                           action === 'CANCELLED' || action === 'REFUND' ? 'outline' : 'primary'
                         }
                         disabled={act.isPending}
-                        onClick={() => {
+                        onClick={async () => {
                           if (
                             action === 'CANCELLED' &&
-                            !window.confirm(t('confirmCancel', { number: orderNumber }))
+                            !(await confirmDialog({
+                              message: t('confirmCancel', { number: orderNumber }),
+                              tone: 'danger',
+                            }))
                           )
                             return;
                           if (
                             action === 'REFUND' &&
-                            !window.confirm(t('confirmRefund', { number: orderNumber }))
+                            !(await confirmDialog({
+                              message: t('confirmRefund', { number: orderNumber }),
+                              tone: 'danger',
+                            }))
                           )
                             return;
                           setNotice(null);

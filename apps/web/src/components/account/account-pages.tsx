@@ -11,6 +11,7 @@ import { BookCover } from '../catalog/book-cover';
 import { OrderStatusBadge } from '../checkout/order-status';
 import { buttonClasses } from '../ui/button';
 import { useAccountQuery, useInvalidateAccount } from './use-account';
+import { formatDate } from '@/lib/dates';
 
 export interface LibraryItem {
   audiobook: {
@@ -45,12 +46,7 @@ interface NotificationItem {
 
 function useDate() {
   const locale = useLocale();
-  return (value: string, withTime = false) =>
-    new Intl.DateTimeFormat(locale === 'ky' ? 'ky-KG' : 'ru-RU', {
-      dateStyle: 'long',
-      ...(withTime && { timeStyle: 'short' }),
-      timeZone: 'Asia/Bishkek',
-    }).format(new Date(value));
+  return (value: string, withTime = false) => formatDate(value, locale, { withTime });
 }
 
 export function SectionTitle({

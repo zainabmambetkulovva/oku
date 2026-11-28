@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { apiFetchPage } from '@/lib/api';
 import type { ReviewItem } from '@/lib/types';
 import { ReportButton } from './report-button';
+import { formatDate } from '@/lib/dates';
 
 /** Список отзывов с кнопкой «Показать ещё». */
 export function ReviewsList({
@@ -46,9 +47,7 @@ export function ReviewsList({
                   </span>
                 )}
               </span>
-              <span className="text-xs text-muted">
-                {new Date(review.createdAt).toLocaleDateString(locale === 'ky' ? 'ky-KG' : 'ru-RU')}
-              </span>
+              <span className="text-xs text-muted">{formatDate(review.createdAt, locale)}</span>
             </div>
             <p
               className="mt-2 text-sm tracking-[0.15em] text-gold"

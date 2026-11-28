@@ -32,10 +32,29 @@ export const IsStrongPassword = () =>
     Matches(/\d/, { message: 'password must contain at least one digit' }),
   );
 
+/**
+ * Кыргызский номер в едином виде «+996 700 123 456», как бы его ни ввели:
+ * 0700123456, 700 123 456, 996700123456, +996 (700) 12-34-56. Остальные номера
+ * (зарубежные) оставляются как есть.
+ */
+export function normalizePhone(value: string): string {
+  const digits = value.replace(/\D/g, '');
+  const local =
+    digits.length === 12 && digits.startsWith('996')
+      ? digits.slice(3)
+      : digits.length === 10 && digits.startsWith('0')
+        ? digits.slice(1)
+        : digits.length === 9
+          ? digits
+          : null;
+  if (!local) return value.trim();
+  return `+996 ${local.slice(0, 3)} ${local.slice(3, 6)} ${local.slice(6)}`;
+}
+
 /** Телефон: цифры, пробелы, дефисы, скобки и необязательный «+» в начале. */
 export const IsPhone = () =>
   applyDecorators(
-    Trim(),
+    Transform(({ value }) => (typeof value === 'string' ? normalizePhone(value) : value)),
     IsString(),
     Matches(/^\+?[0-9\s\-()]{7,20}$/, { message: 'phone must be a valid phone number' }),
   );

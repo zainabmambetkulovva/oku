@@ -45,7 +45,7 @@ export function PurchaseBox({ item, stockQuantity }: PurchaseBoxProps) {
   }, [maxAddable]);
 
   const addToCart = () => {
-    add(
+    const saved = add(
       { ...item, stock: isBook ? stock : undefined },
       isBook ? Math.min(quantity, maxAddable) : 1,
     );
@@ -53,6 +53,7 @@ export function PurchaseBox({ item, stockQuantity }: PurchaseBoxProps) {
       message: tt('addedToCart', { title: item.title }),
       action: { label: tt('openCart'), href: '/cart' },
     });
+    return saved;
   };
 
   return (
@@ -129,9 +130,10 @@ export function PurchaseBox({ item, stockQuantity }: PurchaseBoxProps) {
         <Button
           variant="outline"
           disabled={!available}
-          onClick={() => {
-            if (maxAddable > 0 && !audiobookInCart) addToCart();
-            router.push('/cart');
+          onClick={async () => {
+            // «Купить сейчас» — сразу к оформлению; ждём, пока товар сохранится в корзине
+            if (maxAddable > 0 && !audiobookInCart) await addToCart().catch(() => undefined);
+            router.push('/checkout');
           }}
           className="magnetic flex-1"
         >

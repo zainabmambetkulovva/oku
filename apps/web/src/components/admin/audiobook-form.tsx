@@ -1,5 +1,7 @@
 'use client';
 
+import { confirmDialog } from '@/components/ui/confirm-dialog';
+
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -201,10 +203,15 @@ export function AudiobookForm({
                 <button
                   type="button"
                   className="mt-2 text-xs font-semibold text-[#8a3524] underline"
-                  onClick={() =>
-                    window.confirm(tb('confirmDelete', { title: audiobook.title })) &&
-                    remove.mutate()
-                  }
+                  onClick={async () => {
+                    if (
+                      await confirmDialog({
+                        message: tb('confirmDelete', { title: audiobook.title }),
+                        tone: 'danger',
+                      })
+                    )
+                      remove.mutate();
+                  }}
                 >
                   {tc('delete')}
                 </button>

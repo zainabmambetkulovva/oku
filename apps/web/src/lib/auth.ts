@@ -125,6 +125,16 @@ let refreshing: Promise<boolean> | null = null;
 /** Обновляет access-токен по cookie. Параллельные вызовы ждут один запрос. */
 export function refreshSession(): Promise<boolean> {
   refreshing ??= authRequest('refresh')
+    // Две вкладки сайта могут обновить вход одновременно: сервер принимает токен один
+    // раз, и вторая вкладка получает «revoked», хотя в cookie уже лежит новый токен
+    // от первой. Через мгновение повторяем — иначе человек «выпадал» из аккаунта
+    .catch(async (error: unknown) => {
+      if (error instanceof ApiRequestError && /revoked/i.test(error.message)) {
+        await new Promise((resolve) => setTimeout(resolve, 700));
+        return authRequest('refresh');
+      }
+      throw error;
+    })
     .then((session) => {
       useAuth.getState().setSession(session);
       return true;

@@ -49,6 +49,8 @@ export function RegisterForm() {
         locale,
       });
       setCreatedFor(user.email);
+      // Форма длинная: на телефоне человек внизу — поднимаем к сообщению «Аккаунт создан»
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (caught) {
       const status = caught instanceof ApiRequestError ? caught.status : 0;
       setError(status === 409 ? 'exists' : status === 429 ? 'locked' : 'error');
@@ -121,10 +123,13 @@ export function RegisterForm() {
             aria-describedby="password-hint"
             {...register('password')}
           />
-          <span id="password-hint" className="mt-1 block text-xs text-muted">
+          {/* Подсказка и ошибка говорят одно и то же: при ошибке та же строка становится красной */}
+          <span
+            id="password-hint"
+            className={`mt-1 block text-xs ${formState.errors.password ? 'text-[#a3412c]' : 'text-muted'}`}
+          >
             {tr('passwordHint')}
           </span>
-          {fieldError(Boolean(formState.errors.password), tr('passwordWeak'))}
         </div>
         <label className="flex items-start gap-2.5 text-sm text-ink/80">
           <input

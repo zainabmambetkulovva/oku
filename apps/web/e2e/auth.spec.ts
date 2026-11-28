@@ -44,7 +44,12 @@ test.describe('registration', () => {
     await page.getByLabel('E-mail', { exact: true }).fill(READER.email);
     await page.getByLabel('Сырсөз', { exact: true }).fill('short');
     await page.getByRole('button', { name: 'Аккаунт түзүү' }).click();
-    await expect(page.getByText('Сырсөз: кеминде 8 белги, тамга жана сан')).toBeVisible();
+    // Подсказка к паролю становится ошибкой (красной), отдельной строки нет
+    await expect(page.getByLabel('Сырсөз', { exact: true })).toHaveAttribute(
+      'aria-invalid',
+      'true',
+    );
+    await expect(page.locator('#password-hint')).toHaveClass(/a3412c/);
     await expect(page.getByText('Шарттарга макулдук керек')).toBeVisible();
 
     await page.getByLabel('Сырсөз', { exact: true }).fill('Secret123');

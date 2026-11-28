@@ -34,6 +34,7 @@ export function MobileMenu() {
     { href: '/', label: t('home') },
     { href: '/books', label: t('books') },
     { href: '/audiobooks', label: t('audiobooks') },
+    { href: '/kids', label: t('kids') },
     { href: '/community', label: t('community') },
     { href: '/about', label: t('about') },
     { href: '/contacts', label: t('contacts') },

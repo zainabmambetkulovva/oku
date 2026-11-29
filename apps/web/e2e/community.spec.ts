@@ -32,7 +32,8 @@ test.describe('community', () => {
     const text = `Китеп — акылдын азыгы (${info.project.name} ${Date.now()})`;
     await form.getByLabel('Текст цитаты').fill(text);
     await form.getByLabel('Автор').fill(QUOTE_AUTHOR);
-    await form.getByLabel('Язык').selectOption('ky');
+    await form.getByRole('combobox', { name: 'Язык' }).click();
+    await page.getByRole('option', { name: /Кырг/ }).click();
     await form.getByRole('button', { name: 'Сохранить' }).click();
     await expect(page.getByTestId('admin-quote').filter({ hasText: text })).toBeVisible();
 

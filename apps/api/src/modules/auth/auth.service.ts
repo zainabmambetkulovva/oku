@@ -29,9 +29,17 @@ import {
 import { AuthResponse } from './dto/auth-response';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
+import { GoogleAuthError } from './google-auth.service';
 import { PasswordService } from './password.service';
+import { TwoFactorService } from './two-factor.service';
 import { IssuedSession, SessionsService } from './sessions.service';
 import { generateSecureToken, hashToken } from './tokens';
+
+/** Пароль верен, но нужен код из Telegram (вход администратора). */
+export interface TwoFactorChallenge {
+  twoFactorRequired: true;
+  challengeId: string;
+}
 
 export interface AuthResult {
   response: AuthResponse;
@@ -52,6 +60,7 @@ export class AuthService {
     private readonly passwords: PasswordService,
     private readonly sessions: SessionsService,
     private readonly mail: MailService,
+    private readonly twoFactor: TwoFactorService,
     config: ConfigService<Env, true>,
   ) {
     this.frontendUrl = config.get('FRONTEND_URL', { infer: true }).replace(/\/+$/, '');
@@ -87,7 +96,7 @@ export class AuthService {
     return this.issueTokens(user.id);
   }
 
-  async login(dto: LoginDto): Promise<AuthResult> {
+  async login(dto: LoginDto): Promise<AuthResult | TwoFactorChallenge> {
     const user = await this.prisma.user.findUnique({ where: { email: dto.email } });
 
     if (!user || user.deletedAt || !user.passwordHash) {
@@ -120,7 +129,25 @@ export class AuthService {
       });
     }
 
+    if (this.twoFactor.required(user)) {
+      const challengeId = await this.twoFactor.startLogin(user.id, user.telegramChatId!);
+      return { twoFactorRequired: true, challengeId };
+    }
+
     return this.issueTokens(user.id);
+  }
+
+  /** Второй шаг входа: код из Telegram. */
+  async verifyLoginCode(challengeId: string, code: string): Promise<AuthResult> {
+    const userId = await this.twoFactor.verifyLogin(challengeId, code);
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { status: true, deletedAt: true },
+    });
+    if (!user || user.deletedAt || user.status !== 'ACTIVE') {
+      throw new ForbiddenException('Account is inactive');
+    }
+    return this.issueTokens(userId);
   }
 
   private async registerFailedLogin(userId: string): Promise<void> {
@@ -168,7 +195,15 @@ export class AuthService {
   }
 
   /** Сессия для пользователя, личность которого уже подтверждена (например, через Google). */
-  signIn(userId: string): Promise<AuthResult> {
+  async signIn(userId: string): Promise<AuthResult> {
+    // Администратору с кодом из Telegram Google-вход не даёт обойти второй шаг
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { role: true, telegramChatId: true },
+    });
+    if (user && this.twoFactor.required(user)) {
+      throw new GoogleAuthError('admin_2fa', 'Admin accounts with 2FA must use password login');
+    }
     return this.issueTokens(userId);
   }
 

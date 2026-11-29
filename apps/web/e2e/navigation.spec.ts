@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+const API = process.env.API_URL ?? 'http://localhost:3000/api/v1';
+
 /** Этап 2: шапка, поиск, подвал и информационные страницы на двух языках. */
 
 test.describe('navigation and info pages', () => {
@@ -20,8 +22,13 @@ test.describe('navigation and info pages', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'О нас' })).toBeVisible();
   });
 
-  test('catalog menu lists exactly the five official categories', async ({ page, isMobile }) => {
+  test('catalog menu lists the categories created in the admin panel', async ({
+    page,
+    isMobile,
+    request,
+  }) => {
     test.skip(isMobile, 'desktop menu');
+    const categories = (await (await request.get(`${API}/categories`)).json()).data as unknown[];
     await page.goto('/ru');
     const nav = page.getByRole('navigation', { name: 'Меню' });
     await nav.getByRole('button', { name: 'Каталог' }).hover();
@@ -39,20 +46,25 @@ test.describe('navigation and info pages', () => {
     );
     // «Аудиокниги» — и в каталоге, и отдельным пунктом меню
     await expect(nav.getByRole('link', { name: 'Аудиокниги' })).toHaveCount(2);
-    await expect(items).toHaveCount(6);
+    // Все категории из админки + «Аудиокниги» в каталоге и отдельным пунктом
+    await expect(items).toHaveCount(categories.length + 2);
     await expect(nav.getByRole('link', { name: 'Сообщество' })).toHaveAttribute(
       'href',
       '/ru/community',
     );
   });
 
-  test('home shows exactly five category cards', async ({ page }) => {
+  test('home shows a card for every category from the admin panel and audiobooks', async ({
+    page,
+    request,
+  }) => {
+    const categories = (await (await request.get(`${API}/categories`)).json()).data as unknown[];
     await page.goto('/ru');
     const cards = page
       .locator('#categories-title')
       .locator('xpath=ancestor::section')
       .getByRole('listitem');
-    await expect(cards).toHaveCount(5);
+    await expect(cards).toHaveCount(categories.length + 1);
     await expect(cards.last()).toContainText('Аудиокниги');
   });
 

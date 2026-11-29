@@ -57,7 +57,13 @@ export function AccountMenu({ className }: { className: string }) {
         aria-label={tn('account')}
         data-testid="account-link"
       >
-        <UserIcon />
+        <span className="xl:hidden">
+          <UserIcon />
+        </span>
+        <span className="hidden items-center gap-1.5 xl:inline-flex">
+          {tn('account')}
+          <span aria-hidden="true">↗</span>
+        </span>
       </Link>
     );
   }
@@ -76,9 +82,10 @@ export function AccountMenu({ className }: { className: string }) {
         onClick={() => setOpen((value) => !value)}
         data-testid="account-menu"
       >
-        <span className="grid size-8 place-items-center rounded-full bg-gradient-to-br from-[#e7cfa3] to-[#c49a5e] text-sm font-semibold text-white">
+        <span className="grid size-8 place-items-center rounded-full bg-gradient-to-br from-[#e7cfa3] to-[#c49a5e] text-sm font-semibold text-white xl:bg-white/25 xl:from-transparent xl:to-transparent">
           {name.charAt(0).toUpperCase()}
         </span>
+        <span className="hidden max-w-28 truncate xl:inline">{name}</span>
         {unread > 0 && (
           <span
             className="absolute top-1 right-1 size-2.5 rounded-full bg-[#b4442e] ring-2 ring-milk"

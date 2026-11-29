@@ -20,7 +20,7 @@ export interface GoogleFlowState {
 }
 
 /** Причина неудачи — по ней сайт показывает понятное сообщение. */
-export type GoogleFailure = 'cancelled' | 'failed' | 'blocked' | 'unavailable';
+export type GoogleFailure = 'cancelled' | 'failed' | 'blocked' | 'unavailable' | 'admin_2fa';
 
 export class GoogleAuthError extends Error {
   constructor(

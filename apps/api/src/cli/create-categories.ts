@@ -9,14 +9,9 @@
  * В production — кнопкой: Actions → Production database → create-categories.
  */
 import { PrismaClient } from '@prisma/client';
+import { DEFAULT_CATEGORIES } from '../modules/categories/default-categories';
 
-/** Адреса (slug) совпадают с сайтом: /books?category=psychology, /kids и т.д. */
-export const OFFICIAL_CATEGORIES = [
-  { slug: 'psychology', name: 'Психология', sortOrder: 1 },
-  { slug: 'self-development', name: 'Саморазвитие', sortOrder: 2 },
-  { slug: 'islamic-literature', name: 'Исламская литература', sortOrder: 3 },
-  { slug: 'kids', name: 'Детские книги', sortOrder: 4 },
-] as const;
+export const OFFICIAL_CATEGORIES = DEFAULT_CATEGORIES;
 
 export async function createCategories(
   prisma: PrismaClient,

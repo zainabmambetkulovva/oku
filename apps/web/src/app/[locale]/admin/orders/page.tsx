@@ -1,5 +1,7 @@
 'use client';
 
+import { Select } from '@/components/ui/select';
+
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -74,48 +76,37 @@ export default function AdminOrdersPage() {
           aria-label={t('search')}
           className={`${inputClass} mt-0 lg:col-span-2`}
         />
-        <select
+        <Select
           value={filters.status}
-          onChange={(e) => set({ status: e.target.value })}
-          aria-label={t('status')}
-          className={`${inputClass} mt-0`}
-        >
-          <option value="">
-            {t('status')}: {tf('all')}
-          </option>
-          {STATUSES.map((status) => (
-            <option key={status} value={status}>
-              {ts(status)}
-            </option>
-          ))}
-        </select>
-        <select
+          onChange={(next) => set({ status: next })}
+          ariaLabel={t('status')}
+          options={[
+            { value: '', label: `${t('status')}: ${tf('all')}` },
+            ...STATUSES.map((status) => ({ value: status, label: ts(status) })),
+          ]}
+        />
+        <Select
           value={filters.paymentMethod}
-          onChange={(e) => set({ paymentMethod: e.target.value })}
-          aria-label={t('payment')}
-          className={`${inputClass} mt-0`}
-        >
-          <option value="">
-            {t('payment')}: {tf('all')}
-          </option>
-          <option value="ONLINE">{t('paymentMethod.ONLINE')}</option>
-          <option value="CASH">{t('paymentMethod.CASH')}</option>
-        </select>
-        <select
+          onChange={(next) => set({ paymentMethod: next })}
+          ariaLabel={t('payment')}
+          options={[
+            { value: '', label: `${t('payment')}: ${tf('all')}` },
+            { value: 'ONLINE', label: t('paymentMethod.ONLINE') },
+            { value: 'CASH', label: t('paymentMethod.CASH') },
+          ]}
+        />
+        <Select
           value={filters.deliveryMethod}
-          onChange={(e) => set({ deliveryMethod: e.target.value })}
-          aria-label={t('delivery')}
-          className={`${inputClass} mt-0`}
-        >
-          <option value="">
-            {t('delivery')}: {tf('all')}
-          </option>
-          {(['PICKUP', 'COURIER', 'POST'] as const).map((method) => (
-            <option key={method} value={method}>
-              {td(`method.${method}`)}
-            </option>
-          ))}
-        </select>
+          onChange={(next) => set({ deliveryMethod: next })}
+          ariaLabel={t('delivery')}
+          options={[
+            { value: '', label: `${t('delivery')}: ${tf('all')}` },
+            ...(['PICKUP', 'COURIER', 'POST'] as const).map((method) => ({
+              value: method,
+              label: td(`method.${method}`),
+            })),
+          ]}
+        />
         <label className="text-xs text-muted">
           {tf('from')}
           <input

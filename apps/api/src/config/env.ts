@@ -56,6 +56,11 @@ export const envSchema = z
     GOOGLE_CLIENT_ID: z.string().optional(),
     GOOGLE_CLIENT_SECRET: z.string().optional(),
 
+    // Telegram-бот для кода при входе в админку (создаётся у @BotFather).
+    // Токен — только в переменных окружения. Имя бота без @ нужно для ссылки привязки
+    TELEGRAM_BOT_TOKEN: z.string().optional(),
+    TELEGRAM_BOT_USERNAME: z.string().optional(),
+
     // Почта: log — письма выводятся в лог (разработка), brevo — API Brevo, smtp — любой SMTP
     MAIL_TRANSPORT: z.enum(['log', 'brevo', 'smtp']).default('log'),
     // Ключ API Brevo (SMTP & API → API Keys). Только в переменных окружения

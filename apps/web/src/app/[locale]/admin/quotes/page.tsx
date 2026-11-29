@@ -1,5 +1,7 @@
 'use client';
 
+import { Select } from '@/components/ui/select';
+
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -89,14 +91,15 @@ function QuoteForm({
           />
         </Field>
         <Field label={t('locale')}>
-          <select
+          <Select
             value={form.locale}
-            onChange={(event) => setForm({ ...form, locale: event.target.value as 'ru' | 'ky' })}
-            className={inputClass}
-          >
-            <option value="ky">{tl('ky')}</option>
-            <option value="ru">{tl('ru')}</option>
-          </select>
+            onChange={(next) => setForm({ ...form, locale: next as 'ru' | 'ky' })}
+            ariaLabel={t('locale')}
+            options={[
+              { value: 'ky', label: tl('ky') },
+              { value: 'ru', label: tl('ru') },
+            ]}
+          />
         </Field>
       </div>
       <label className="flex items-center gap-2 text-sm">

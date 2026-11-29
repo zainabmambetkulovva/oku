@@ -1,11 +1,11 @@
 import { alternates } from '@/lib/seo';
-import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { getLocale, getTranslations, setRequestLocale } from 'next-intl/server';
 import { CatalogView } from '@/components/catalog/catalog-view';
 import { BookCard } from '@/components/catalog/product-card';
 import { apiFetch, apiFetchPage, safely } from '@/lib/api';
 import { apiQuery, type CatalogParams, normalizeParams } from '@/lib/catalog-params';
-import { OFFICIAL_CATEGORIES } from '@/lib/site';
-import type { BookListItem, CategoryDetails, CategoryNode, Paginated } from '@/lib/types';
+import { loadNavCategories } from '@/lib/categories';
+import type { BookListItem, CategoryDetails, Paginated } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,18 +14,14 @@ type Props = {
   searchParams: Promise<CatalogParams>;
 };
 
-/** Официальные категории печатных книг (без аудиокниг) с названиями из админки, если они созданы. */
-async function bookCategories(t: (key: string) => string) {
-  const tree = await safely(() => apiFetch<CategoryNode[]>('/categories'), [], 'categories');
-  const flat = (nodes: CategoryNode[]): CategoryNode[] =>
-    nodes.flatMap((node) => [node, ...flat(node.children)]);
-  const existing = flat(tree);
-  return OFFICIAL_CATEGORIES.filter((category) => category.key !== 'audiobooks').map(
-    (category) => ({
-      slug: category.key,
-      name: existing.find((item) => item.slug === category.key)?.name ?? t(category.key),
-    }),
-  );
+/** Категории каталога печатных книг — из админки (без аудиокниг, у них свой раздел). */
+async function bookCategories(
+  locale: string,
+  translate: (key: string) => string,
+  has: (key: string) => boolean,
+) {
+  const items = await loadNavCategories(locale, translate, has);
+  return items.map(({ slug, name }) => ({ slug, name }));
 }
 
 async function categoryInfo(slug?: string) {
@@ -57,7 +53,11 @@ export default async function BooksPage({ params, searchParams }: Props) {
   const tc = await getTranslations('categories.defaults');
 
   const [categories, category, books] = await Promise.all([
-    bookCategories((key) => tc(key)),
+    bookCategories(
+      await getLocale(),
+      (key) => tc(key),
+      (key) => tc.has(key),
+    ),
     categoryInfo(query.category),
     apiFetchPage<BookListItem>(`/books?${apiQuery(query, 'books')}`).catch(
       () => null as Paginated<BookListItem> | null,

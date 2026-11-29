@@ -8,7 +8,7 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { Link, useRouter } from '@/i18n/navigation';
 import { ApiRequestError } from '@/lib/api';
-import { login, safeNext } from '@/lib/auth';
+import { login, safeNext, verifyLoginCode, type SessionUser } from '@/lib/auth';
 import { Button } from '../ui/button';
 import { FormAlert } from './auth-card';
 import { GoogleButton, OrDivider } from './google-button';
@@ -25,6 +25,7 @@ const GOOGLE_ERRORS = [
   'google_failed',
   'google_blocked',
   'google_unavailable',
+  'google_admin_2fa',
 ] as const;
 
 export function LoginForm() {
@@ -35,6 +36,9 @@ export function LoginForm() {
   const googleError = GOOGLE_ERRORS.find((code) => code === params.get('error'));
   const [error, setError] = useState<string | null>(null);
   const [notAdmin, setNotAdmin] = useState(false);
+  const [challengeId, setChallengeId] = useState<string | null>(null);
+  const [code, setCode] = useState('');
+  const [verifying, setVerifying] = useState(false);
   const { register, handleSubmit, formState } = useForm<FormValues>({
     resolver: zodResolver(schema),
   });
@@ -43,19 +47,91 @@ export function LoginForm() {
     setError(null);
     setNotAdmin(false);
     try {
-      const user = await login(email, password);
-      if (next?.includes('/admin') && user.role !== 'ADMIN') {
-        setNotAdmin(true);
+      const result = await login(email, password);
+      if ('challengeId' in result) {
+        setChallengeId(result.challengeId);
         return;
       }
-      router.replace(next ?? (user.role === 'ADMIN' ? '/admin' : '/'));
+      finish(result.user);
     } catch (caught) {
       const status = caught instanceof ApiRequestError ? caught.status : 0;
-      setError(status === 401 ? t('invalid') : status === 429 ? t('locked') : t('error'));
+      setError(
+        status === 401
+          ? t('invalid')
+          : status === 429
+            ? t('locked')
+            : status === 503
+              ? t('telegramDown')
+              : t('error'),
+      );
     }
   });
 
+  const finish = (user: SessionUser) => {
+    if (next?.includes('/admin') && user.role !== 'ADMIN') {
+      setNotAdmin(true);
+      return;
+    }
+    router.replace(next ?? (user.role === 'ADMIN' ? '/admin' : '/'));
+  };
+
+  const onVerify = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!challengeId || verifying) return;
+    setError(null);
+    setVerifying(true);
+    try {
+      finish(await verifyLoginCode(challengeId, code.trim()));
+    } catch (caught) {
+      const status = caught instanceof ApiRequestError ? caught.status : 0;
+      if (status === 429 || (status === 401 && /expired/i.test(String(caught)))) {
+        setChallengeId(null);
+        setCode('');
+        setError(t('codeExpired'));
+      } else {
+        setError(status === 401 ? t('codeInvalid') : t('error'));
+      }
+    } finally {
+      setVerifying(false);
+    }
+  };
+
   const withNext = (path: string) => (next ? `${path}?next=${encodeURIComponent(next)}` : path);
+
+  if (challengeId) {
+    return (
+      <form noValidate onSubmit={onVerify} className="mt-8 space-y-5" data-testid="twofactor-form">
+        <p className="text-sm leading-relaxed text-ink/75">{t('codeSent')}</p>
+        <label className="block text-sm font-medium text-ink/85">
+          {t('code')}
+          <input
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={6}
+            autoFocus
+            value={code}
+            onChange={(event) => setCode(event.target.value.replace(/\D/g, ''))}
+            className={`${textInputClass} text-center text-2xl tracking-[0.5em]`}
+          />
+        </label>
+        {error && <FormAlert>{error}</FormAlert>}
+        <Button type="submit" disabled={verifying || code.length !== 6} className="w-full">
+          {verifying ? t('submitting') : t('codeSubmit')}
+        </Button>
+        <button
+          type="button"
+          onClick={() => {
+            setChallengeId(null);
+            setCode('');
+            setError(null);
+          }}
+          className="block w-full text-center text-sm font-semibold text-cocoa underline-offset-2 hover:underline"
+        >
+          {t('codeBack')}
+        </button>
+      </form>
+    );
+  }
 
   return (
     <div className="mt-8">

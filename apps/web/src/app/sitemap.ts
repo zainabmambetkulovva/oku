@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { routing } from '@/i18n/routing';
 import { apiFetchPage } from '@/lib/api';
-import { OFFICIAL_CATEGORIES } from '@/lib/site';
+import { loadCategoryTree, flattenCategories } from '@/lib/categories';
 import { siteUrl } from '@/lib/seo';
 import type { AudiobookListItem, BookListItem } from '@/lib/types';
 
@@ -38,16 +38,18 @@ function entry(
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [books, audiobooks] = await Promise.all([
+  const [books, audiobooks, tree] = await Promise.all([
     all<BookListItem>('/books?sort=newest'),
     all<AudiobookListItem>('/audiobooks?sort=newest'),
+    loadCategoryTree(),
   ]);
+  const categories = flattenCategories(tree).filter((category) => category.slug !== 'kids');
   return [
     ...entry('', { changeFrequency: 'daily', priority: 1 }),
     ...entry('/books', { changeFrequency: 'daily', priority: 0.9 }),
     ...entry('/audiobooks', { changeFrequency: 'daily', priority: 0.9 }),
-    ...OFFICIAL_CATEGORIES.filter((category) => category.key !== 'audiobooks').flatMap((category) =>
-      entry(`/books?category=${category.key}`, { changeFrequency: 'daily', priority: 0.8 }),
+    ...categories.flatMap((category) =>
+      entry(`/books?category=${category.slug}`, { changeFrequency: 'daily', priority: 0.8 }),
     ),
     ...['/kids'].flatMap((path) => entry(path, { changeFrequency: 'weekly', priority: 0.8 })),
     ...['/community', '/about', '/contacts', '/delivery', '/privacy', '/terms'].flatMap((path) =>

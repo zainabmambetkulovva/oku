@@ -51,7 +51,7 @@ async function readError(response: Response): Promise<ApiRequestError> {
   return new ApiRequestError(response.status, body);
 }
 
-async function authRequest(path: string, body?: unknown): Promise<AuthResponse> {
+async function authRequest<T = AuthResponse>(path: string, body?: unknown): Promise<T> {
   const response = await fetch(`${apiBaseUrl()}/auth/${path}`, {
     method: 'POST',
     credentials: 'include',
@@ -59,12 +59,26 @@ async function authRequest(path: string, body?: unknown): Promise<AuthResponse> 
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   if (!response.ok) throw await readError(response);
-  const json = (await response.json()) as { data: AuthResponse };
+  const json = (await response.json()) as { data: T };
   return json.data;
 }
 
-export async function login(email: string, password: string): Promise<SessionUser> {
-  const session = await authRequest('login', { email, password });
+/** Результат первого шага: вход выполнен или нужен код из Telegram (вход администратора). */
+export type LoginResult = { user: SessionUser } | { challengeId: string };
+
+export async function login(email: string, password: string): Promise<LoginResult> {
+  const result = await authRequest<AuthResponse | { twoFactorRequired: true; challengeId: string }>(
+    'login',
+    { email, password },
+  );
+  if ('twoFactorRequired' in result) return { challengeId: result.challengeId };
+  useAuth.getState().setSession(result);
+  return { user: result.user };
+}
+
+/** Второй шаг: шестизначный код, пришедший в Telegram. */
+export async function verifyLoginCode(challengeId: string, code: string): Promise<SessionUser> {
+  const session = await authRequest('login/2fa', { challengeId, code });
   useAuth.getState().setSession(session);
   return session.user;
 }

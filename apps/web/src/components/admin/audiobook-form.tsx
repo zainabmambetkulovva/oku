@@ -1,5 +1,7 @@
 'use client';
 
+import { Select } from '@/components/ui/select';
+
 import { confirmDialog } from '@/components/ui/confirm-dialog';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -260,21 +262,20 @@ export function AudiobookForm({
               />
             </Field>
             <Field label={t('fields.language')}>
-              <select
+              <Select
+                className="mt-1.5"
+                ariaLabel={t('fields.language')}
                 value={values.language}
-                onChange={(event) =>
-                  setValues((current) => ({
-                    ...current,
-                    language: event.target.value as Values['language'],
-                  }))
+                onChange={(next) =>
+                  setValues((current) => ({ ...current, language: next as Values['language'] }))
                 }
-                className={inputClass}
-              >
-                <option value="">{tb('noLanguage')}</option>
-                <option value="ky">{tb('languages.ky')}</option>
-                <option value="ru">{tb('languages.ru')}</option>
-                <option value="en">{tb('languages.en')}</option>
-              </select>
+                options={[
+                  { value: '', label: tb('noLanguage') },
+                  { value: 'ky', label: tb('languages.ky') },
+                  { value: 'ru', label: tb('languages.ru') },
+                  { value: 'en', label: tb('languages.en') },
+                ]}
+              />
             </Field>
             <Field label={t('fields.description')} className="sm:col-span-2">
               <textarea {...field('description')} rows={5} className={inputClass} />

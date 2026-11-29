@@ -8,6 +8,8 @@ import { AuthService } from './auth.service';
 import { GoogleAuthService } from './google-auth.service';
 import { PasswordService } from './password.service';
 import { RefreshCookieService } from './refresh-cookie.service';
+import { TelegramService } from './telegram.service';
+import { TwoFactorService } from './two-factor.service';
 import { SessionsService } from './sessions.service';
 import { JwtStrategy } from './strategies/jwt.strategy';
 
@@ -28,6 +30,8 @@ import { JwtStrategy } from './strategies/jwt.strategy';
     GoogleAuthService,
     PasswordService,
     SessionsService,
+    TelegramService,
+    TwoFactorService,
     RefreshCookieService,
     JwtStrategy,
   ],

@@ -31,7 +31,13 @@ function assertStrongPassword(password: string): void {
 
 export async function createAdmin(
   prisma: PrismaClient,
-  options: { email: string; password?: string; resetPassword?: boolean },
+  options: {
+    email: string;
+    password?: string;
+    resetPassword?: boolean;
+    /** Потерян доступ к Telegram: отключить код при входе */
+    disableTwoFactor?: boolean;
+  },
 ): Promise<CreateAdminResult> {
   const email = options.email.trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -61,6 +67,7 @@ export async function createAdmin(
             failedLoginAttempts: 0,
             lockedUntil: null,
           }),
+        ...(options.disableTwoFactor && { telegramChatId: null, telegramUsername: null }),
       },
     });
     if (resetPassword) {
@@ -107,7 +114,8 @@ async function main(): Promise<void> {
   try {
     const password = argument('password') ?? (process.env.ADMIN_PASSWORD || undefined);
     const resetPassword = process.argv.includes('--reset-password');
-    const result = await createAdmin(prisma, { email, password, resetPassword });
+    const disableTwoFactor = process.argv.includes('--disable-2fa');
+    const result = await createAdmin(prisma, { email, password, resetPassword, disableTwoFactor });
     console.log(
       result.created
         ? `Administrator ${result.email} created`

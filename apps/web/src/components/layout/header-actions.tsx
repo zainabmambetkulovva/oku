@@ -68,7 +68,9 @@ export function HeaderActions() {
         <CartIcon />
         {hydrated && <CountBadge value={cart} />}
       </Link>
-      <AccountMenu className={`${iconButton} hidden sm:grid`} />
+      <AccountMenu
+        className={`${iconButton} hidden sm:grid xl:ml-2 xl:inline-flex xl:h-11 xl:w-auto xl:items-center xl:gap-2 xl:bg-gradient-to-r xl:from-[#c8955a] xl:via-[#a8683a] xl:to-[#6b3f26] xl:px-5 xl:text-sm xl:font-semibold xl:text-milk xl:shadow-[0_10px_22px_-10px_rgb(107_63_38/0.8)] xl:hover:bg-transparent xl:hover:brightness-110`}
+      />
     </div>
   );
 }

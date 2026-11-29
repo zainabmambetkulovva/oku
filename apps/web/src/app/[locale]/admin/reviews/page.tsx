@@ -1,9 +1,11 @@
 'use client';
 
+import { Select } from '@/components/ui/select';
+
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { inputClass, ListState, PageHeader, Pager } from '@/components/admin/ui';
+import { ListState, PageHeader, Pager } from '@/components/admin/ui';
 import { Link } from '@/i18n/navigation';
 import { adminApi } from '@/lib/admin-api';
 import { confirmDialog } from '@/components/ui/confirm-dialog';
@@ -49,21 +51,20 @@ export default function AdminReviewsPage() {
           />
           {t('onlyReported')}
         </label>
-        <select
+        <Select
           value={status}
-          onChange={(e) => {
-            setStatus(e.target.value);
+          onChange={(next) => {
+            setStatus(next);
             setPage(1);
           }}
-          aria-label={t('statusFilter')}
-          className={`${inputClass} mt-0 sm:w-56`}
-        >
-          <option value="">
-            {t('statusFilter')}: {tf('all')}
-          </option>
-          <option value="APPROVED">{t('statuses.APPROVED')}</option>
-          <option value="REJECTED">{t('statuses.REJECTED')}</option>
-        </select>
+          ariaLabel={t('statusFilter')}
+          className="sm:w-56"
+          options={[
+            { value: '', label: `${t('statusFilter')}: ${tf('all')}` },
+            { value: 'APPROVED', label: t('statuses.APPROVED') },
+            { value: 'REJECTED', label: t('statuses.REJECTED') },
+          ]}
+        />
       </div>
       <ListState error={reviews.isError} loading={reviews.isLoading} />
       {reviews.data &&

@@ -1,5 +1,7 @@
 'use client';
 
+import { Select } from '@/components/ui/select';
+
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -55,19 +57,20 @@ export default function AdminNewsletterPage() {
           aria-label={t('search')}
           className={`${inputClass} mt-0 sm:max-w-sm`}
         />
-        <select
+        <Select
           value={status}
-          onChange={(e) => {
-            setStatus(e.target.value);
+          onChange={(next) => {
+            setStatus(next);
             setPage(1);
           }}
-          aria-label={tf('all')}
-          className={`${inputClass} mt-0 sm:w-56`}
-        >
-          <option value="active">{t('active')}</option>
-          <option value="inactive">{t('inactive')}</option>
-          <option value="">{tf('all')}</option>
-        </select>
+          ariaLabel={tf('all')}
+          className="sm:w-56"
+          options={[
+            { value: 'active', label: t('active') },
+            { value: 'inactive', label: t('inactive') },
+            { value: '', label: tf('all') },
+          ]}
+        />
       </div>
       <ListState error={subscribers.isError} loading={subscribers.isLoading} />
       {subscribers.data &&

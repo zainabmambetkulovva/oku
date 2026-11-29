@@ -1,5 +1,7 @@
 'use client';
 
+import { Select } from '@/components/ui/select';
+
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
@@ -273,12 +275,24 @@ export function BookForm({
             />
           </Field>
           <Field label={t('fields.language')}>
-            <select {...register('language')} className={inputClass}>
-              <option value="">{t('noLanguage')}</option>
-              <option value="ky">{t('languages.ky')}</option>
-              <option value="ru">{t('languages.ru')}</option>
-              <option value="en">{t('languages.en')}</option>
-            </select>
+            <Controller
+              control={control}
+              name="language"
+              render={({ field }) => (
+                <Select
+                  className="mt-1.5"
+                  ariaLabel={t('fields.language')}
+                  value={field.value ?? ''}
+                  onChange={field.onChange}
+                  options={[
+                    { value: '', label: t('noLanguage') },
+                    { value: 'ky', label: t('languages.ky') },
+                    { value: 'ru', label: t('languages.ru') },
+                    { value: 'en', label: t('languages.en') },
+                  ]}
+                />
+              )}
+            />
           </Field>
           <Field label={t('fields.isbn')} error={err('isbn', t('isbnInvalid'))}>
             <input {...register('isbn')} className={inputClass} />

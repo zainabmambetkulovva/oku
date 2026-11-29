@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
@@ -16,8 +17,10 @@ import type { Request, Response } from 'express';
 import type { AuthenticatedUser } from '../../common/auth/authenticated-user';
 import { AuthUser } from '../../common/decorators/auth-user.decorator';
 import { Public } from '../../common/decorators/public.decorator';
+import { Roles } from '../../common/decorators/roles.decorator';
 import { AuthThrottle } from '../../common/throttle/auth-throttle.decorator';
 import { Env } from '../../config/env';
+import { PrismaService } from '../../prisma/prisma.service';
 import {
   GOOGLE_FLOW_COOKIE,
   GOOGLE_FLOW_COOKIE_PATH,
@@ -25,9 +28,10 @@ import {
   REFRESH_COOKIE_NAME,
   toSiteLocale,
 } from './auth.constants';
-import { AuthResult, AuthService } from './auth.service';
+import { AuthResult, AuthService, TwoFactorChallenge } from './auth.service';
 import { AuthResponse } from './dto/auth-response';
 import { LoginDto } from './dto/login.dto';
+import { UnlinkTelegramDto, VerifyLoginCodeDto } from './dto/two-factor.dto';
 import { RegisterDto } from './dto/register.dto';
 import {
   ForgotPasswordDto,
@@ -42,6 +46,8 @@ import {
   safeNextPath,
 } from './google-auth.service';
 import { RefreshCookieService } from './refresh-cookie.service';
+import { PasswordService } from './password.service';
+import { TwoFactorService } from './two-factor.service';
 
 @ApiTags('auth')
 @Controller('auth')
@@ -54,6 +60,9 @@ export class AuthController {
     private readonly auth: AuthService,
     private readonly refreshCookie: RefreshCookieService,
     private readonly google: GoogleAuthService,
+    private readonly twoFactor: TwoFactorService,
+    private readonly passwords: PasswordService,
+    private readonly prisma: PrismaService,
     config: ConfigService<Env, true>,
   ) {
     this.frontendUrl = config.get('FRONTEND_URL', { infer: true }).replace(/\/+$/, '');
@@ -146,8 +155,73 @@ export class AuthController {
   async login(
     @Body() dto: LoginDto,
     @Res({ passthrough: true }) res: Response,
+  ): Promise<AuthResponse | TwoFactorChallenge> {
+    const result = await this.auth.login(dto);
+    return 'twoFactorRequired' in result ? result : this.respond(res, result);
+  }
+
+  /** Второй шаг входа администратора: код из Telegram. */
+  @Public()
+  @AuthThrottle()
+  @Post('login/2fa')
+  @HttpCode(HttpStatus.OK)
+  async loginSecondStep(
+    @Body() dto: VerifyLoginCodeDto,
+    @Res({ passthrough: true }) res: Response,
   ): Promise<AuthResponse> {
-    return this.respond(res, await this.auth.login(dto));
+    return this.respond(res, await this.auth.verifyLoginCode(dto.challengeId, dto.code));
+  }
+
+  // ─── Привязка Telegram (только администратор) ──────────────────────────────
+
+  @ApiBearerAuth()
+  @Roles('ADMIN')
+  @Get('2fa/telegram')
+  telegramStatus(@AuthUser() user: AuthenticatedUser) {
+    return this.twoFactor.status(user.id);
+  }
+
+  /** Код привязки: его нужно отправить боту в Telegram. */
+  @ApiBearerAuth()
+  @Roles('ADMIN')
+  @AuthThrottle()
+  @Post('2fa/telegram/link')
+  @HttpCode(HttpStatus.OK)
+  telegramLink(@AuthUser() user: AuthenticatedUser) {
+    return this.twoFactor.startLink(user.id);
+  }
+
+  /** Проверяет, что бот получил код привязки. */
+  @ApiBearerAuth()
+  @Roles('ADMIN')
+  @AuthThrottle()
+  @Post('2fa/telegram/check')
+  @HttpCode(HttpStatus.OK)
+  telegramCheck(@AuthUser() user: AuthenticatedUser) {
+    return this.twoFactor.completeLink(user.id);
+  }
+
+  /** Отключение Telegram-кода — только с текущим паролем. */
+  @ApiBearerAuth()
+  @Roles('ADMIN')
+  @AuthThrottle()
+  @Delete('2fa/telegram')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async telegramUnlink(
+    @AuthUser() user: AuthenticatedUser,
+    @Body() dto: UnlinkTelegramDto,
+  ): Promise<void> {
+    const record = await this.prisma.user.findUnique({
+      where: { id: user.id },
+      select: { passwordHash: true },
+    });
+    if (
+      !record?.passwordHash ||
+      !(await this.passwords.verify(dto.password, record.passwordHash))
+    ) {
+      throw new UnauthorizedException('Invalid password');
+    }
+    await this.twoFactor.unlink(user.id);
   }
 
   /** Новый access-токен по refresh-токену из cookie. Refresh-токен при этом меняется. */

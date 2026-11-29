@@ -6,6 +6,7 @@ import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { logout, refreshSession, useAuth } from '@/lib/auth';
 import { LanguageSwitcher } from '../layout/language-switcher';
 import { LogoBadge } from '../layout/logo';
+import { TwoFactorBanner } from './two-factor-banner';
 import { CloseIcon, MenuIcon } from '../ui/icons';
 
 const NAV = [
@@ -13,6 +14,11 @@ const NAV = [
     href: '/admin',
     key: 'dashboard',
     icon: 'M4 13h6V4H4zm10 7h6V11h-6zM4 20h6v-4H4zm10-11h6V4h-6z',
+  },
+  {
+    href: '/admin/home',
+    key: 'home',
+    icon: 'M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10',
   },
   {
     href: '/admin/orders',
@@ -58,6 +64,11 @@ const NAV = [
     href: '/admin/newsletter',
     key: 'newsletter',
     icon: 'M3 6h18v12H3zM3 6l9 7 9-7',
+  },
+  {
+    href: '/admin/security',
+    key: 'security',
+    icon: 'M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6zM9 12l2 2 4-4',
   },
   {
     href: '/admin/audit',
@@ -193,7 +204,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </button>
           <span className="font-display text-lg text-cocoa">{t('title')}</span>
         </div>
-        <main className="mx-auto w-full max-w-6xl p-4 sm:p-8">{children}</main>
+        <main className="mx-auto w-full max-w-6xl p-4 sm:p-8">
+          <TwoFactorBanner />
+          {children}
+        </main>
       </div>
     </div>
   );

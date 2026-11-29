@@ -23,6 +23,7 @@ describe('Application (e2e)', () => {
           mail: 'log',
           payments: 'test',
           googleLogin: expect.any(Boolean),
+          adminTelegram2fa: expect.any(Boolean),
           fileStorage: expect.any(Boolean),
         },
       },

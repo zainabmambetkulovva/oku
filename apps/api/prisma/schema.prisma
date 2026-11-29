@@ -122,6 +122,9 @@ model User {
   // Защита от перебора паролей: после N неудачных попыток вход блокируется до lockedUntil
   failedLoginAttempts Int        @default(0) @map("failed_login_attempts")
   lockedUntil         DateTime?  @map("locked_until")
+  // Двухфакторный вход через Telegram: чат бота, куда приходит код
+  telegramChatId      String?    @map("telegram_chat_id")
+  telegramUsername    String?    @map("telegram_username")
   deletedAt           DateTime?  @map("deleted_at")
   createdAt           DateTime   @default(now()) @map("created_at")
   updatedAt           DateTime   @updatedAt @map("updated_at")
@@ -140,6 +143,7 @@ model User {
   emailVerificationTokens EmailVerificationToken[]
   passwordResetTokens     PasswordResetToken[]
   reviewReports           ReviewReport[]
+  authChallenges          AuthChallenge[]
 
   @@map("users")
 }
@@ -727,4 +731,37 @@ model AuditLog {
   @@index([entityType, entityId])
   @@index([createdAt])
   @@map("audit_logs")
+}
+
+// ─── Вход администратора с кодом из Telegram ─────────────────────────────────
+
+/// Одноразовый код: purpose = login (вход) или telegram-link (привязка бота).
+/// Хранится только хэш кода; код живёт несколько минут и ограничен числом попыток.
+model AuthChallenge {
+  id         String    @id @default(uuid())
+  userId     String    @map("user_id")
+  purpose    String    @db.VarChar(20)
+  codeHash   String    @map("code_hash")
+  attempts   Int       @default(0)
+  expiresAt  DateTime  @map("expires_at")
+  consumedAt DateTime? @map("consumed_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, purpose])
+  @@map("auth_challenges")
+}
+
+// ─── Тексты главной страницы, редактируемые в админке ───────────────────────
+
+/// Переопределение сообщения сайта (hero.title и т.д.) для языков ru и ky.
+/// Пустое значение — используется текст по умолчанию из файлов переводов.
+model SiteContent {
+  key       String   @id
+  ru        String?
+  ky        String?
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("site_content")
 }

@@ -1,5 +1,7 @@
 'use client';
 
+import { Select } from '@/components/ui/select';
+
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -42,39 +44,36 @@ export default function AdminUsersPage() {
           aria-label={t('search')}
           className={`${inputClass} mt-0 sm:max-w-sm`}
         />
-        <select
+        <Select
           value={role}
-          onChange={(e) => {
-            setRole(e.target.value);
+          onChange={(next) => {
+            setRole(next);
             setPage(1);
           }}
-          aria-label={t('role')}
-          className={`${inputClass} mt-0 sm:w-48`}
-        >
-          <option value="">
-            {t('role')}: {tf('all')}
-          </option>
-          <option value="USER">{t('roles.USER')}</option>
-          <option value="ADMIN">{t('roles.ADMIN')}</option>
-        </select>
-        <select
+          ariaLabel={t('role')}
+          className="sm:w-48"
+          options={[
+            { value: '', label: `${t('role')}: ${tf('all')}` },
+            { value: 'USER', label: t('roles.USER') },
+            { value: 'ADMIN', label: t('roles.ADMIN') },
+          ]}
+        />
+        <Select
           value={status}
-          onChange={(e) => {
-            setStatus(e.target.value);
+          onChange={(next) => {
+            setStatus(next);
             setPage(1);
           }}
-          aria-label={t('status')}
-          className={`${inputClass} mt-0 sm:w-48`}
-        >
-          <option value="">
-            {t('status')}: {tf('all')}
-          </option>
-          {(['ACTIVE', 'INACTIVE', 'BANNED'] as const).map((value) => (
-            <option key={value} value={value}>
-              {t(`statuses.${value}`)}
-            </option>
-          ))}
-        </select>
+          ariaLabel={t('status')}
+          className="sm:w-48"
+          options={[
+            { value: '', label: `${t('status')}: ${tf('all')}` },
+            ...(['ACTIVE', 'INACTIVE', 'BANNED'] as const).map((value) => ({
+              value,
+              label: t(`statuses.${value}`),
+            })),
+          ]}
+        />
       </div>
       <ListState error={users.isError} loading={users.isLoading} />
       {users.data &&

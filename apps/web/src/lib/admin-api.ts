@@ -102,6 +102,21 @@ export type UploadKind =
 
 const json = (body: unknown) => ({ body: JSON.stringify(body) });
 
+export type ContentOverrides = Record<string, { ru: string | null; ky: string | null }>;
+
+export interface TelegramStatus {
+  configured: boolean;
+  botUsername: string | null;
+  linked: boolean;
+  username: string | null;
+}
+
+export interface TelegramLink {
+  code: string;
+  botUsername: string | null;
+  expiresAt: string;
+}
+
 export interface AdminQuote {
   id: string;
   text: string;
@@ -335,6 +350,19 @@ export const adminApi = {
   updateQuote: (id: string, input: Partial<QuoteInput>) =>
     authFetch<AdminQuote>(`/admin/quotes/${id}`, { method: 'PATCH', ...json(input) }),
   deleteQuote: (id: string) => authFetch<void>(`/admin/quotes/${id}`, { method: 'DELETE' }),
+  siteContent: () => authFetch<ContentOverrides>('/admin/site-content'),
+  saveSiteContent: (entries: Record<string, { ru: string; ky: string }>) =>
+    authFetch<ContentOverrides>('/admin/site-content', { method: 'PUT', ...json({ entries }) }),
+  telegramStatus: () => authFetch<TelegramStatus>('/auth/2fa/telegram'),
+  telegramLink: () =>
+    authFetch<TelegramLink>('/auth/2fa/telegram/link', { method: 'POST', ...json({}) }),
+  telegramCheck: () =>
+    authFetch<{ linked: boolean; username: string | null }>('/auth/2fa/telegram/check', {
+      method: 'POST',
+      ...json({}),
+    }),
+  telegramUnlink: (password: string) =>
+    authFetch<void>('/auth/2fa/telegram', { method: 'DELETE', ...json({ password }) }),
 
   orders: (params: Record<string, string | number | boolean | undefined>) =>
     authFetch<Paginated<AdminOrder>>(`/admin/orders?${queryString({ limit: 20, ...params })}`),

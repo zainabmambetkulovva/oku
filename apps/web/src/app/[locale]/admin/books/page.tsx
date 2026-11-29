@@ -1,5 +1,7 @@
 'use client';
 
+import { Select } from '@/components/ui/select';
+
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
@@ -52,22 +54,22 @@ export default function BooksPage() {
           aria-label={t('search')}
           className={`${inputClass} mt-0 sm:max-w-sm`}
         />
-        <select
+        <Select
           value={status}
-          onChange={(event) => {
-            setStatus(event.target.value as ProductStatus | '');
+          onChange={(next) => {
+            setStatus(next as ProductStatus | '');
             setPage(1);
           }}
-          aria-label={t('status')}
-          className={`${inputClass} mt-0 sm:w-56`}
-        >
-          <option value="">{t('allStatuses')}</option>
-          {(['ACTIVE', 'DRAFT', 'ARCHIVED'] as const).map((value) => (
-            <option key={value} value={value}>
-              {tstatus(value)}
-            </option>
-          ))}
-        </select>
+          ariaLabel={t('status')}
+          className="sm:w-56"
+          options={[
+            { value: '', label: t('allStatuses') },
+            ...(['ACTIVE', 'DRAFT', 'ARCHIVED'] as const).map((value) => ({
+              value,
+              label: tstatus(value),
+            })),
+          ]}
+        />
       </div>
 
       {books.isError ? (

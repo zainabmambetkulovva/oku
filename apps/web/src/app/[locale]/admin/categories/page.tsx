@@ -1,5 +1,7 @@
 'use client';
 
+import { Select } from '@/components/ui/select';
+
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
@@ -107,16 +109,24 @@ function CategoryForm({
         <textarea {...register('description')} rows={3} className={inputClass} />
       </Field>
       <Field label={t('parent')}>
-        <select {...register('parentId')} className={inputClass}>
-          <option value="">{t('none')}</option>
-          {categories
-            .filter((item) => item.id !== category?.id)
-            .map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.name}
-              </option>
-            ))}
-        </select>
+        <Controller
+          control={control}
+          name="parentId"
+          render={({ field }) => (
+            <Select
+              className="mt-1.5"
+              ariaLabel={t('parent')}
+              value={field.value ?? ''}
+              onChange={field.onChange}
+              options={[
+                { value: '', label: t('none') },
+                ...categories
+                  .filter((item) => item.id !== category?.id)
+                  .map((item) => ({ value: item.id, label: item.name })),
+              ]}
+            />
+          )}
+        />
       </Field>
       <div className="flex items-end gap-4">
         <Field label={t('sortOrder')} className="w-28">

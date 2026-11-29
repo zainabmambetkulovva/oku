@@ -180,7 +180,8 @@
       "google_cancelled": "Вход через Google отменён.",
       "google_failed": "Не удалось войти через Google. Попробуйте ещё раз или войдите по e-mail.",
       "google_blocked": "Этот аккаунт заблокирован. Напишите нам в WhatsApp.",
-      "google_unavailable": "Вход через Google пока не настроен. Войдите по e-mail и паролю."
+      "google_unavailable": "Вход через Google пока не настроен. Войдите по e-mail и паролю.",
+      "google_admin_2fa": "Администратор входит по e-mail, паролю и коду из Telegram. Вход через Google для него отключён."
     },
     "register": {
       "title": "Регистрация",
@@ -248,7 +249,14 @@
       "logoutConfirmText": "Чтобы снова открыть кабинет и заказы, нужно будет войти.",
       "logoutConfirm": "Выйти",
       "cancel": "Отмена"
-    }
+    },
+    "telegramDown": "Не удалось отправить код в Telegram. Попробуйте позже.",
+    "codeSent": "Мы отправили шестизначный код в ваш Telegram. Введите его ниже.",
+    "code": "Код из Telegram",
+    "codeSubmit": "Войти",
+    "codeBack": "Назад",
+    "codeInvalid": "Неверный код. Проверьте и попробуйте ещё раз.",
+    "codeExpired": "Код истёк или попыток не осталось. Войдите заново."
   },
   "admin": {
     "title": "Админ-панель",
@@ -268,7 +276,9 @@
       "users": "Пользователи",
       "reviews": "Отзывы",
       "newsletter": "Подписчики",
-      "audit": "Журнал"
+      "audit": "Журнал",
+      "home": "Главная страница",
+      "security": "Безопасность"
     },
     "common": {
       "cancel": "Отмена",
@@ -620,6 +630,72 @@
       "userNotFound": "Пользователь с таким e-mail не найден",
       "duration": "Длительность: {time}",
       "sales": "Продаж: {count}"
+    },
+    "home": {
+      "title": "Главная страница",
+      "lead": "Тексты главной страницы на двух языках. Пустое поле — используется текст по умолчанию (он показан серым). Категории и книги на главной берутся из разделов «Категории», «Книги» и «Аудиокниги»: добавили, изменили или скрыли там — главная обновится сама.",
+      "goCategories": "Категории",
+      "goBooks": "Книги",
+      "goAudiobooks": "Аудиокниги",
+      "openSite": "Открыть сайт",
+      "saved": "Сохранено. Изменения появятся на сайте в течение нескольких секунд.",
+      "reset": "Сбросить",
+      "groups": {
+        "hero": "Первый экран",
+        "categories": "Категории",
+        "catalog": "Подборки книг",
+        "about": "О нас",
+        "strip": "Полоса преимуществ"
+      },
+      "fields": {
+        "hero_eyebrow": "Надпись над заголовком",
+        "hero_title": "Заголовок",
+        "hero_subtitle": "Подзаголовок",
+        "hero_explore": "Кнопка «Исследовать книги»",
+        "hero_aboutUs": "Кнопка «Узнать о нас»",
+        "sections_categories": "Заголовок категорий",
+        "sections_categoriesSubtitle": "Подзаголовок категорий",
+        "sections_allCategories": "Ссылка «Все категории»",
+        "sections_bestsellers": "Заголовок бестселлеров",
+        "sections_bestsellersSubtitle": "Подзаголовок бестселлеров",
+        "sections_new": "Заголовок новинок",
+        "sections_newSubtitle": "Подзаголовок новинок",
+        "sections_audiobooks": "Заголовок аудиокниг",
+        "sections_audiobooksSubtitle": "Подзаголовок аудиокниг",
+        "sections_player": "Заголовок плеера",
+        "sections_featuredTitle": "Заголовок «Новые поступления»",
+        "sections_featuredSubtitle": "Подзаголовок «Новые поступления»",
+        "about_eyebrow": "Надпись «О нас»",
+        "about_title": "Заголовок",
+        "about_text": "Текст",
+        "about_more": "Кнопка",
+        "about_features_quality": "Преимущество 1",
+        "about_features_delivery": "Преимущество 2",
+        "about_features_support": "Преимущество 3",
+        "strip_label": "Подпись полосы",
+        "strip_selected": "Пункт 1",
+        "strip_delivery": "Пункт 2",
+        "strip_love": "Пункт 3",
+        "strip_quote": "Цитата"
+      }
+    },
+    "security": {
+      "title": "Безопасность",
+      "telegramTitle": "Код входа из Telegram",
+      "lead": "После ввода e-mail и пароля бот пришлёт в Telegram шестизначный код. Без него в админ-панель не войти, даже если пароль украдут.",
+      "notConfigured": "Бот Telegram ещё не настроен: добавьте переменные TELEGRAM_BOT_TOKEN и TELEGRAM_BOT_USERNAME на сервере и перезапустите его.",
+      "notLinked": "Telegram не подключён — вход защищён только паролем.",
+      "connect": "Подключить Telegram",
+      "linked": "Telegram подключён",
+      "passwordToDisable": "Чтобы отключить, введите пароль",
+      "disable": "Отключить код из Telegram",
+      "wrongPassword": "Неверный пароль",
+      "yourBot": "вашего бота",
+      "step1": "Откройте в Telegram бота",
+      "step2": "Отправьте ему этот код:",
+      "step3": "Эта страница сама заметит сообщение и подключит Telegram.",
+      "waiting": "Ждём сообщение от бота… Код действует 15 минут.",
+      "banner": "Защитите вход в админку: подключите Telegram, и код будет приходить туда."
     }
   },
   "search": {

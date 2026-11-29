@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       task:
-        description: 'Что сделать: status — состояние миграций, migrate — применить миграции, create-admin — назначить администратора, create-categories — создать официальные категории, reset-admin-password — задать новый пароль администратору (из секрета ADMIN_INITIAL_PASSWORD)'
+        description: 'Что сделать: status — состояние миграций, migrate — применить миграции, create-admin — назначить администратора, create-categories — создать официальные категории, disable-admin-2fa — отключить код Telegram при входе (если потерян доступ к боту), reset-admin-password — задать новый пароль администратору (из секрета ADMIN_INITIAL_PASSWORD)'
         type: choice
         options:
           - status
@@ -19,6 +19,7 @@ on:
           - create-admin
           - create-categories
           - reset-admin-password
+          - disable-admin-2fa
         default: status
       admin_email:
         description: 'Email администратора (только для create-admin)'
@@ -103,3 +104,14 @@ jobs:
             exit 1
           fi
           pnpm --filter @oku_24/api admin:create --email "$ADMIN_EMAIL" --reset-password
+
+      - name: Disable administrator Telegram code
+        if: inputs.task == 'disable-admin-2fa'
+        env:
+          ADMIN_EMAIL: ${{ inputs.admin_email }}
+        run: |
+          if [ -z "$ADMIN_EMAIL" ]; then
+            echo "::error::Укажите email администратора в поле admin_email"
+            exit 1
+          fi
+          pnpm --filter @oku_24/api admin:create --email "$ADMIN_EMAIL" --disable-2fa

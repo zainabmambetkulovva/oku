@@ -1,6 +1,7 @@
 import Image, { type StaticImageData } from 'next/image';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
+import { categoryHref, SEED_NAMES } from '@/lib/categories';
 import type { CategoryNode } from '@/lib/types';
 import { Butterfly, LeafBranch } from '../ornaments/decor';
 import { HornMotif } from '../ornaments/ornaments';
@@ -24,21 +25,8 @@ const ILLUSTRATIONS: { match: RegExp; src: StaticImageData; width: number; heigh
   { match: /^kids|^child|^detsk|^balda/, src: kids, width: 720, height: 485 },
 ];
 
-/** Категории из утверждённого макета. */
-const DEFAULT_CATEGORIES = [
-  'psychology',
-  'self-development',
-  'islamic-literature',
-  'kids',
-] as const;
-
 function illustrationFor(slug: string) {
   return ILLUSTRATIONS.find(({ match }) => match.test(slug));
-}
-
-/** Плоский список: корневые категории и их подкатегории. */
-function flatten(nodes: CategoryNode[]): CategoryNode[] {
-  return nodes.flatMap((node) => [node, ...flatten(node.children)]);
 }
 
 function CategoryCard({
@@ -82,18 +70,20 @@ function CategoryCard({
 export async function CategoriesSection({ categories }: { categories: CategoryNode[] }) {
   const t = await getTranslations('categories');
   const ts = await getTranslations('sections');
-  // Ровно пять официальных категорий (ТЗ). Название и картинка — из админки, если такая
-  // категория уже создана с тем же slug; иначе — перевод и иллюстрация из макета.
-  const fromCatalog = flatten(categories);
-  const items = DEFAULT_CATEGORIES.map((slug) => {
-    const existing = fromCatalog.find((category) => category.slug === slug);
-    return {
-      id: existing?.id ?? slug,
-      slug,
-      name: existing?.name ?? t(`defaults.${slug}`),
-      imageUrl: existing?.imageUrl ?? null,
-    };
-  });
+  const locale = await getLocale();
+  // Категории целиком из админки: добавили, переименовали, загрузили картинку или
+  // скрыли — главная меняется сразу. Если картинки нет, берём иллюстрацию из макета.
+  const items = categories.map((category) => ({
+    id: category.id,
+    slug: category.slug,
+    name:
+      locale !== 'ru' &&
+      t.has(`defaults.${category.slug}`) &&
+      category.name === SEED_NAMES[category.slug]
+        ? t(`defaults.${category.slug}`)
+        : category.name,
+    imageUrl: category.imageUrl,
+  }));
 
   const imageClass =
     'h-full w-full object-contain object-bottom transition-transform duration-500 group-hover:scale-105';
@@ -127,7 +117,7 @@ export async function CategoriesSection({ categories }: { categories: CategoryNo
             return (
               <li key={category.id} className="w-[46%] shrink-0 snap-start sm:w-auto">
                 <CategoryCard
-                  href={category.slug === 'kids' ? '/kids' : `/books?category=${category.slug}`}
+                  href={categoryHref(category.slug)}
                   delay={index * 0.8}
                   label={category.name}
                   ariaLabel={`${t('open')}: ${category.name}`}

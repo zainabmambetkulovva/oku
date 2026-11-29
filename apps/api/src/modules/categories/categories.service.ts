@@ -12,6 +12,7 @@ import { AuditService } from '../audit/audit.service';
 import { CacheService } from '../cache/cache.service';
 import { CATALOG_CACHE_TTL_SECONDS } from '../catalog/catalog.constants';
 import { StorageService } from '../storage/storage.service';
+import { DEFAULT_CATEGORIES } from './default-categories';
 import { CreateCategoryDto, UpdateCategoryDto } from './dto/category.dto';
 
 export interface CategoryNode {
@@ -44,10 +45,33 @@ export class CategoriesService {
     private readonly audit: AuditService,
   ) {}
 
+  /**
+   * Новый магазин с пустой таблицей получает четыре стартовые категории: сайт и админка
+   * работают с одними и теми же данными, а не с «вшитым» списком. Только когда в таблице
+   * нет ни одной записи; дальше категории редактируются в админке как обычно.
+   */
+  private seeded = false;
+  async ensureDefaults(): Promise<void> {
+    if (this.seeded) return;
+    try {
+      if ((await this.prisma.category.count()) === 0) {
+        await this.prisma.category.createMany({
+          data: DEFAULT_CATEGORIES.map((category) => ({ ...category, isActive: true })),
+          skipDuplicates: true,
+        });
+        await this.cache.invalidateCatalog();
+      }
+      this.seeded = true;
+    } catch {
+      // Не мешаем показу каталога: попробуем при следующем запросе
+    }
+  }
+
   // ─── Публичная часть ───────────────────────────────────────────────────────
 
   /** Дерево активных категорий с количеством опубликованных товаров. */
-  tree(): Promise<CategoryNode[]> {
+  async tree(): Promise<CategoryNode[]> {
+    await this.ensureDefaults();
     return this.cache.catalog('categories:tree', CATALOG_CACHE_TTL_SECONDS, async () => {
       const categories = await this.prisma.category.findMany({
         where: { isActive: true, deletedAt: null },
@@ -132,6 +156,7 @@ export class CategoriesService {
   // ─── Администрирование ─────────────────────────────────────────────────────
 
   async adminList() {
+    await this.ensureDefaults();
     const categories = await this.prisma.category.findMany({
       where: { deletedAt: null },
       orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],

@@ -1,8 +1,9 @@
 import Image from 'next/image';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { footerBook } from '@/assets/illustrations';
 import { Link } from '@/i18n/navigation';
-import { OFFICIAL_CATEGORIES, PICKUP, SITE_CONTACTS } from '@/lib/site';
+import { loadNavCategories } from '@/lib/categories';
+import { PICKUP, SITE_CONTACTS } from '@/lib/site';
 import { CornerOrnament } from '../ornaments/ornaments';
 import { HeartIcon, InstagramIcon, MailIcon, PhoneIcon } from '../ui/icons';
 import { LanguageSwitcher } from './language-switcher';
@@ -75,6 +76,11 @@ export async function Footer() {
   const t = await getTranslations('footer');
   const nav = await getTranslations('nav');
   const tc = await getTranslations('categories.defaults');
+  const categories = await loadNavCategories(
+    await getLocale(),
+    (slug) => tc(slug),
+    (slug) => tc.has(slug),
+  );
   const tp = await getTranslations('pickup');
   const linkClass = 'transition-colors hover:text-gold-light';
   const heading = 'mb-4 font-display text-lg text-gold-light';
@@ -154,13 +160,18 @@ export async function Footer() {
         <nav aria-label={t('catalog')}>
           <h2 className={heading}>{t('catalog')}</h2>
           <ul className="space-y-2.5 text-sm">
-            {OFFICIAL_CATEGORIES.map((category) => (
-              <li key={category.key}>
+            {categories.map((category) => (
+              <li key={category.slug}>
                 <Link href={category.href} className={linkClass}>
-                  {tc(category.key)}
+                  {category.name}
                 </Link>
               </li>
             ))}
+            <li>
+              <Link href="/audiobooks" className={linkClass}>
+                {nav('audiobooks')}
+              </Link>
+            </li>
           </ul>
         </nav>
 
@@ -201,7 +212,7 @@ export async function Footer() {
         </nav>
 
         <div className="col-span-2 flex flex-col lg:col-span-1">
-          <LanguageSwitcher className="text-milk" />
+          <LanguageSwitcher tone="dark" />
           <FooterBook />
         </div>
       </div>

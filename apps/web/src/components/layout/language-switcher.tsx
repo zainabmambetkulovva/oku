@@ -20,7 +20,7 @@ export function LanguageSwitcher({
   return (
     <nav
       aria-label={t('language')}
-      className={`flex items-center gap-0.5 rounded-full p-1 text-xs font-semibold ${tone === 'dark' ? 'bg-white/10' : 'bg-cocoa/8'} ${className}`}
+      className={`flex w-fit items-center gap-0.5 rounded-full p-1 text-xs font-semibold ${tone === 'dark' ? 'bg-white/10' : 'bg-cocoa/8'} ${className}`}
     >
       {routing.locales.map((code) => (
         <a

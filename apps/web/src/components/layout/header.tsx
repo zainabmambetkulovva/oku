@@ -26,7 +26,7 @@ export async function Header() {
   return (
     <header className="sticky top-0 z-40 px-3 pt-3 sm:px-5 lg:px-8 lg:pt-4">
       {/* Плавающая «таблетка»: скруглённая, с отступами от краёв экрана */}
-      <div className="relative mx-auto flex h-16 w-full max-w-[104rem] items-center gap-3 rounded-full border border-white/70 bg-[#fbf3e8]/80 px-3 shadow-[0_14px_34px_-18px_rgb(58_35_24/0.5)] backdrop-blur-md sm:px-4 lg:h-[4.75rem] lg:px-5">
+      <div className="relative mx-auto flex h-16 w-full max-w-[78rem] items-center gap-3 rounded-full border border-white/70 bg-[#fbf3e8]/80 px-3 shadow-[0_14px_34px_-18px_rgb(58_35_24/0.5)] backdrop-blur-md sm:px-4 lg:h-[4.75rem] lg:px-5">
         <Link href="/" className="flex items-center gap-2.5" aria-label="OKU24">
           <LogoBadge className="size-10 drop-shadow-sm transition-transform hover:scale-105 lg:size-12" />
         </Link>

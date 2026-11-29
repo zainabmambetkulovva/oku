@@ -380,26 +380,31 @@ describe('Favorites, reviews, notifications, newsletter (e2e)', () => {
         await as(admin)
           .post(
             '/admin/quotes',
-            quote('Первая цитата', 'ru', { source: 'Джамиля', bookId: book.id }),
+            quote('Первая цитата', 'ru', {
+              source: 'Джамиля',
+              bookId: book.id,
+              translatedText: 'Биринчи цитата',
+            }),
           )
           .expect(201)
       ).body.data;
-      await as(admin).post('/admin/quotes', quote('Экинчи цитата', 'ky')).expect(201);
+      await as(admin)
+        .post('/admin/quotes', quote('Экинчи цитата', 'ky', { translatedText: 'Вторая цитата' }))
+        .expect(201);
 
+      // Все цитаты в одном списке: читатель другого языка видит перевод той же цитаты
       const ru = (await t.http().get(api('/quotes/today?locale=ru')).expect(200)).body.data;
-      expect(ru).toMatchObject({
-        text: 'Первая цитата',
-        author: 'Чингиз Айтматов',
-        source: 'Джамиля',
-        book: { slug: book.slug, title: 'Джамиля' },
-      });
       const ky = (await t.http().get(api('/quotes/today?locale=ky')).expect(200)).body.data;
-      expect(ky.text).toBe('Экинчи цитата');
+      expect(ru.id).toBe(ky.id);
+      const pairs: Record<string, [string, string]> = {
+        [first.id]: ['Первая цитата', 'Биринчи цитата'],
+      };
+      expect([ru.text, ky.text]).toEqual(pairs[ru.id] ?? ['Вторая цитата', 'Экинчи цитата']);
 
-      // Скрытая цитата не показывается; без цитат на языке — цитата на другом языке
+      // Скрытая цитата не показывается
       await as(admin).patch(`/admin/quotes/${first.id}`, { isActive: false }).expect(200);
-      const fallback = (await t.http().get(api('/quotes/today?locale=ru')).expect(200)).body.data;
-      expect(fallback.text).toBe('Экинчи цитата');
+      const only = (await t.http().get(api('/quotes/today?locale=ru')).expect(200)).body.data;
+      expect(only.text).toBe('Вторая цитата');
 
       const list = (await as(admin).get('/admin/quotes?isActive=false').expect(200)).body;
       expect(list.data.map((q: { id: string }) => q.id)).toEqual([first.id]);

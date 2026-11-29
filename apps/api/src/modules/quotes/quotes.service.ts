@@ -32,12 +32,12 @@ export class QuotesService {
   ) {}
 
   /**
-   * Цитата на сегодня для языка страницы. Если на этом языке цитат нет — берётся
-   * цитата на другом языке; если цитат нет вообще — null (блок не показывается).
+   * Цитата на сегодня для языка страницы. Цитаты всех языков в одном списке: если язык
+   * цитаты другой, показывается её перевод (а если перевода нет — оригинал).
+   * Нет цитат вообще — null (блок не показывается).
    */
   async today(locale: SiteLocale = 'ru', now = Date.now()) {
-    let quotes = await this.active(locale);
-    if (quotes.length === 0) quotes = await this.active();
+    const quotes = await this.active();
     if (quotes.length === 0) return null;
     const quote = quotes[bishkekDay(now) % quotes.length];
     const book =
@@ -46,10 +46,10 @@ export class QuotesService {
         : null;
     return {
       id: quote.id,
-      text: quote.text,
+      text: quote.locale === locale ? quote.text : (quote.translatedText ?? quote.text),
       author: quote.author,
       source: quote.source,
-      locale: quote.locale,
+      locale: quote.locale === locale || !quote.translatedText ? quote.locale : locale,
       book,
     };
   }
@@ -145,6 +145,7 @@ function toAdmin(quote: Quote & { book: { slug: string; title: string } | null }
     bookId: quote.bookId,
     book: quote.book && { slug: quote.book.slug, title: quote.book.title },
     locale: quote.locale,
+    translatedText: quote.translatedText,
     isActive: quote.isActive,
     createdAt: quote.createdAt,
     updatedAt: quote.updatedAt,

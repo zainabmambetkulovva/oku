@@ -30,6 +30,7 @@ function QuoteForm({
           author: quote.author,
           source: quote.source ?? '',
           locale: quote.locale,
+          translatedText: quote.translatedText ?? '',
           isActive: quote.isActive,
         }
       : EMPTY,
@@ -42,6 +43,7 @@ function QuoteForm({
         text: form.text.trim(),
         author: form.author.trim(),
         source: form.source?.trim() || undefined,
+        translatedText: form.translatedText?.trim() || undefined,
       };
       return quote ? adminApi.updateQuote(quote.id, input) : adminApi.createQuote(input);
     },
@@ -68,6 +70,15 @@ function QuoteForm({
         <textarea
           value={form.text}
           onChange={(event) => setForm({ ...form, text: event.target.value })}
+          maxLength={600}
+          rows={3}
+          className={inputClass}
+        />
+      </Field>
+      <Field label={t('translated')}>
+        <textarea
+          value={form.translatedText ?? ''}
+          onChange={(event) => setForm({ ...form, translatedText: event.target.value })}
           maxLength={600}
           rows={3}
           className={inputClass}

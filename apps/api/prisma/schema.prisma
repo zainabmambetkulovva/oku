@@ -641,16 +641,19 @@ model ReviewReport {
 
 /// Цитата дня на главной: текст и автор задаёт администратор, язык — ru или ky
 model Quote {
-  id        String   @id @default(uuid())
-  text      String   @db.VarChar(600)
-  author    String   @db.VarChar(150)
+  id             String   @id @default(uuid())
+  text           String   @db.VarChar(600)
+  author         String   @db.VarChar(150)
   /// Книга, из которой цитата (по желанию)
-  source    String?  @db.VarChar(200)
-  bookId    String?  @map("book_id")
-  locale    String   @db.VarChar(2)
-  isActive  Boolean  @default(true) @map("is_active")
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  source         String?  @db.VarChar(200)
+  bookId         String?  @map("book_id")
+  /// Язык оригинала (text)
+  locale         String   @db.VarChar(2)
+  /// Перевод текста на другой язык сайта; не задан — читателям другого языка показывается оригинал
+  translatedText String?  @map("translated_text") @db.VarChar(600)
+  isActive       Boolean  @default(true) @map("is_active")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
 
   book Book? @relation(fields: [bookId], references: [id], onDelete: SetNull)
 

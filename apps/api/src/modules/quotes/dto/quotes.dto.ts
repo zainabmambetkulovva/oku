@@ -32,6 +32,13 @@ export class CreateQuoteDto {
   @MaxLength(150)
   author: string;
 
+  /** Перевод цитаты на другой язык сайта: читатели другого языка увидят его */
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(600)
+  translatedText?: string;
+
   /** Название книги, если цитата из книги */
   @IsOptional()
   @Trim()

@@ -125,6 +125,7 @@ export interface AdminQuote {
   bookId: string | null;
   book: { slug: string; title: string } | null;
   locale: 'ru' | 'ky';
+  translatedText: string | null;
   isActive: boolean;
   createdAt: string;
 }
@@ -134,6 +135,7 @@ export interface QuoteInput {
   author: string;
   source?: string;
   locale: 'ru' | 'ky';
+  translatedText?: string;
   isActive: boolean;
 }
 

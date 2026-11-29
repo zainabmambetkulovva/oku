@@ -56,6 +56,11 @@ const NAV = [
     icon: 'M12 3l2.7 5.5 6 .9-4.4 4.2 1 6L12 16.8 6.7 19.6l1-6L3.3 9.4l6-.9z',
   },
   {
+    href: '/admin/store-reviews',
+    key: 'storeReviews',
+    icon: 'M4 5h16v11H8l-4 4zM8 9h8M8 12h5',
+  },
+  {
     href: '/admin/quotes',
     key: 'quotes',
     icon: 'M7 7h4v4c0 3-1.5 5-4 6M15 7h4v4c0 3-1.5 5-4 6',

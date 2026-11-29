@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 export interface SelectOption {
   value: string;
@@ -41,6 +42,9 @@ export function Select({
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLUListElement>(null);
+  // Список рисуется поверх страницы (портал в body с fixed-позицией): иначе соседние
+  // карточки с анимацией или overflow обрезали его и закрывали собой
+  const [place, setPlace] = useState<{ left: number; top: number; width: number; up: boolean }>();
 
   const selectedIndex = Math.max(
     0,
@@ -48,10 +52,29 @@ export function Select({
   );
   const selected = options[selectedIndex];
 
+  useLayoutEffect(() => {
+    if (!open) return;
+    const update = () => {
+      const rect = button.current?.getBoundingClientRect();
+      if (!rect) return;
+      const below = window.innerHeight - rect.bottom;
+      const up = below < 300 && rect.top > below;
+      setPlace({ left: rect.left, top: up ? rect.top : rect.bottom, width: rect.width, up });
+    };
+    update();
+    window.addEventListener('scroll', update, true);
+    window.addEventListener('resize', update);
+    return () => {
+      window.removeEventListener('scroll', update, true);
+      window.removeEventListener('resize', update);
+    };
+  }, [open]);
+
   useEffect(() => {
     if (!open) return;
     const onDown = (event: PointerEvent) => {
-      if (!root.current?.contains(event.target as Node)) setOpen(false);
+      const target = event.target as Node;
+      if (!root.current?.contains(target) && !list.current?.contains(target)) setOpen(false);
     };
     document.addEventListener('pointerdown', onDown);
     return () => document.removeEventListener('pointerdown', onDown);
@@ -161,54 +184,64 @@ export function Select({
           <path d="M5 8l5 5 5-5" />
         </svg>
       </button>
-      {open && (
-        <ul
-          ref={list}
-          id={listId}
-          role="listbox"
-          aria-label={ariaLabel}
-          className="absolute top-[calc(100%+0.4rem)] left-0 z-40 max-h-72 min-w-full overflow-y-auto overscroll-contain rounded-2xl border border-white/80 bg-[#fbf3e8] p-1.5 shadow-[0_18px_40px_-14px_rgb(58_35_24/0.45)] motion-safe:animate-[rise-in_0.18s_ease-out] [scrollbar-color:var(--color-sand)_transparent] [scrollbar-width:thin]"
-        >
-          {options.map((option, index) => {
-            const isSelected = option.value === value;
-            return (
-              <li
-                key={option.value}
-                id={`${listId}-${index}`}
-                data-index={index}
-                role="option"
-                aria-selected={isSelected}
-                onPointerEnter={() => setActive(index)}
-                onClick={(event) => {
-                  // Список может стоять внутри <label>: без этого клик «доходит» до
-                  // подписи, та нажимает кнопку, и список сразу открывается снова
-                  event.preventDefault();
-                  choose(index);
-                }}
-                className={`flex cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2 text-sm whitespace-nowrap transition-colors ${
-                  index === active ? 'bg-beige text-cocoa' : 'text-ink/85'
-                } ${isSelected ? 'font-semibold' : ''}`}
-              >
-                {option.label}
-                {isSelected && (
-                  <svg
-                    viewBox="0 0 20 20"
-                    className="size-4 text-gold-dark"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={2}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M4.5 10.5l3.5 3.5 7.5-8" />
-                  </svg>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      )}
+      {open &&
+        place &&
+        createPortal(
+          <ul
+            ref={list}
+            id={listId}
+            role="listbox"
+            aria-label={ariaLabel}
+            style={{
+              left: place.left,
+              minWidth: place.width,
+              ...(place.up
+                ? { bottom: window.innerHeight - place.top + 6 }
+                : { top: place.top + 6 }),
+            }}
+            className="fixed z-[90] max-h-72 overflow-y-auto overscroll-contain rounded-2xl border border-white/80 bg-[#fbf3e8] p-1.5 shadow-[0_18px_40px_-14px_rgb(58_35_24/0.45)] motion-safe:animate-[rise-in_0.18s_ease-out] [scrollbar-color:var(--color-sand)_transparent] [scrollbar-width:thin]"
+          >
+            {options.map((option, index) => {
+              const isSelected = option.value === value;
+              return (
+                <li
+                  key={option.value}
+                  id={`${listId}-${index}`}
+                  data-index={index}
+                  role="option"
+                  aria-selected={isSelected}
+                  onPointerEnter={() => setActive(index)}
+                  onClick={(event) => {
+                    // Список может стоять внутри <label>: без этого клик «доходит» до
+                    // подписи, та нажимает кнопку, и список сразу открывается снова
+                    event.preventDefault();
+                    choose(index);
+                  }}
+                  className={`flex cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2 text-sm whitespace-nowrap transition-colors ${
+                    index === active ? 'bg-beige text-cocoa' : 'text-ink/85'
+                  } ${isSelected ? 'font-semibold' : ''}`}
+                >
+                  {option.label}
+                  {isSelected && (
+                    <svg
+                      viewBox="0 0 20 20"
+                      className="size-4 text-gold-dark"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M4.5 10.5l3.5 3.5 7.5-8" />
+                    </svg>
+                  )}
+                </li>
+              );
+            })}
+          </ul>,
+          document.body,
+        )}
     </div>
   );
 }

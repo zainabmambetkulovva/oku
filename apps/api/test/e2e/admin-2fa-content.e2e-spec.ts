@@ -181,4 +181,33 @@ describe('Admin Telegram 2FA, site content and default categories (e2e)', () => 
     await t.http().get('/api/v1/categories').expect(200);
     expect(await t.prisma.category.count()).toBe(4);
   });
+
+  it('manages store reviews in the admin and shows only active ones publicly', async () => {
+    const admin = await createAdmin(t);
+    const created = await t
+      .http()
+      .post('/api/v1/admin/store-reviews')
+      .set(bearer(admin.accessToken))
+      .send({ authorName: 'Айгерим', text: 'Все можно найти', reviewedAt: '2026-09-20' })
+      .expect(201);
+    await t
+      .http()
+      .post('/api/v1/admin/store-reviews')
+      .set(bearer(admin.accessToken))
+      .send({ authorName: 'Скрытый', text: 'Нет', reviewedAt: '2026-01-01', isActive: false })
+      .expect(201);
+    await t.http().post('/api/v1/admin/store-reviews').send({}).expect(401);
+
+    const list = (await t.http().get('/api/v1/store-reviews').expect(200)).body.data;
+    expect(list).toEqual([
+      expect.objectContaining({ authorName: 'Айгерим', text: 'Все можно найти' }),
+    ]);
+
+    await t
+      .http()
+      .delete(`/api/v1/admin/store-reviews/${created.body.data.id}`)
+      .set(bearer(admin.accessToken))
+      .expect(204);
+    expect((await t.http().get('/api/v1/store-reviews')).body.data).toEqual([]);
+  });
 });

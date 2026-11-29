@@ -57,7 +57,7 @@ test.describe('account', () => {
     await form.getByLabel('Телефон').fill('+996 700 555 777');
     // Свой выпадающий список: открыть и выбрать пункт
     await form.getByRole('combobox', { name: 'Язык писем и уведомлений' }).click();
-    await form.getByRole('option', { name: /Кырг/ }).click();
+    await page.getByRole('option', { name: /Кырг/ }).click();
     await form.getByRole('button', { name: 'Сохранить' }).click();
     await expect(form.getByText('Профиль сохранён')).toBeVisible();
     await page.reload();

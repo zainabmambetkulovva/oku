@@ -1,7 +1,8 @@
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { SITE_CONTACTS } from '@/lib/site';
-import type { LatestReview } from '@/lib/types';
+import { formatDate } from '@/lib/dates';
+import type { LatestReview, StoreReview } from '@/lib/types';
 import { LeafBranch, Sparkle } from '../ornaments/decor';
 import { CornerOrnament } from '../ornaments/ornaments';
 import Image from 'next/image';
@@ -104,6 +105,73 @@ export async function ReviewsSection({ reviews }: { reviews: LatestReview[] }) {
             ))}
           </Carousel>
         )}
+      </div>
+    </section>
+  );
+}
+
+/** Отзывы о магазине (из админки): карусель карточек с именем, датой и текстом. */
+export async function StoreReviewsSection({
+  reviews,
+  locale,
+}: {
+  reviews: StoreReview[];
+  locale: string;
+}) {
+  if (reviews.length === 0) return null;
+  const t = await getTranslations('storeReviews');
+  const ts = await getTranslations('sections');
+
+  return (
+    <section className="relative mt-12 overflow-x-clip" aria-labelledby="store-reviews-title">
+      <div className="container-page">
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2
+              id="store-reviews-title"
+              className="text-[1.75rem] leading-tight font-medium text-cocoa sm:text-[2.05rem]"
+            >
+              {t('title')}
+            </h2>
+            <p className="mt-2 text-sm text-ink/70">{t('subtitle')}</p>
+          </div>
+        </div>
+        <Carousel prevLabel={ts('prev')} nextLabel={ts('next')}>
+          {reviews.map((review, index) => (
+            <li
+              key={review.id}
+              className="w-[85%] shrink-0 snap-start sm:w-[calc((100%_-_1rem)/2)] lg:w-[calc((100%_-_3rem)/4)]"
+            >
+              <figure className="card lift relative flex h-full flex-col p-5">
+                <span
+                  className="pointer-events-none absolute top-3 right-4 font-display text-5xl leading-none text-gold/30"
+                  aria-hidden="true"
+                >
+                  ”
+                </span>
+                <blockquote className="line-clamp-5 pr-6 text-[0.9rem] leading-relaxed text-ink/85">
+                  {review.text}
+                </blockquote>
+                <figcaption className="mt-auto flex items-center gap-3 pt-4">
+                  <span
+                    className={`grid size-10 shrink-0 place-items-center rounded-full bg-gradient-to-br text-sm font-semibold text-white ${AVATAR_TONES[index % AVATAR_TONES.length]}`}
+                    aria-hidden="true"
+                  >
+                    {review.authorName.charAt(0).toUpperCase()}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-semibold text-ink">
+                      {review.authorName}
+                    </span>
+                    <time dateTime={review.reviewedAt} className="text-xs text-muted">
+                      {formatDate(review.reviewedAt, locale)}
+                    </time>
+                  </span>
+                </figcaption>
+              </figure>
+            </li>
+          ))}
+        </Carousel>
       </div>
     </section>
   );

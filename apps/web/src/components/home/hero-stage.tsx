@@ -141,7 +141,7 @@ export function HeroStage({ label }: { label: string }) {
         style={layer(8)}
       >
         <div className="animate-float [animation-duration:7s]">
-          <div className="relative animate-[book-reveal_1.4s_cubic-bezier(0.2,0.7,0.2,1)_0.15s_both]">
+          <div className="relative">
             <Image
               src={heroBook}
               alt=""
@@ -149,16 +149,31 @@ export function HeroStage({ label }: { label: string }) {
               height={807}
               priority
               sizes="(min-width: 1024px) 50vw, 94vw"
-              className="h-auto w-full drop-shadow-[0_24px_30px_rgb(91_56_30/0.35)]"
+              className="h-auto w-full animate-[hb-book_0.9s_ease-out_3s_both] drop-shadow-[0_24px_30px_rgb(91_56_30/0.35)] motion-reduce:animate-none"
             />
-          </div>
-          {/* Обложки раскрываются в стороны и исчезают */}
-          <div
-            className="pointer-events-none absolute inset-x-[3%] top-[48%] bottom-[2%]"
-            aria-hidden="true"
-          >
-            <span className="absolute inset-y-0 left-0 w-1/2 origin-right animate-[cover-left_1.2s_cubic-bezier(0.5,0,0.2,1)_0.1s_both] rounded-l-xl bg-gradient-to-br from-[#6b4429] to-[#3a2416] shadow-xl ring-1 ring-[#c49a5e]/60" />
-            <span className="absolute inset-y-0 right-0 w-1/2 origin-left animate-[cover-right_1.2s_cubic-bezier(0.5,0,0.2,1)_0.1s_both] rounded-r-xl bg-gradient-to-bl from-[#6b4429] to-[#3a2416] shadow-xl ring-1 ring-[#c49a5e]/60" />
+            {/* Книга раскрывается по шагам: обложка поворачивается вокруг корешка */}
+            <div
+              className="pointer-events-none absolute inset-x-[3%] top-[34%] bottom-[3%] motion-reduce:hidden"
+              aria-hidden="true"
+              style={{ perspective: '1400px' }}
+            >
+              <div className="absolute inset-0 animate-[hb-fade_3.4s_linear_both]">
+                <div className="absolute inset-0 animate-[hb-slide_3.4s_cubic-bezier(0.45,0,0.25,1)_both]">
+                  {/* Блок страниц под обложкой */}
+                  <span className="absolute inset-y-[3%] right-0 left-1/2 rounded-r-xl bg-[repeating-linear-gradient(to_bottom,#fffaf1_0,#fffaf1_5px,#ead6b8_6px)] shadow-[inset_8px_0_14px_rgb(91_56_30/0.28)] ring-1 ring-[#d9bd94]" />
+                  {/* Обложка: снаружи кожа с золотом, изнутри форзац */}
+                  <span className="absolute inset-y-0 right-0 left-1/2 origin-left animate-[hb-cover_3.4s_cubic-bezier(0.45,0,0.25,1)_both] [transform-style:preserve-3d]">
+                    <span className="absolute inset-0 grid place-items-center rounded-r-xl bg-gradient-to-br from-[#7a4c2e] via-[#5d371f] to-[#3a2416] shadow-xl ring-1 ring-[#c49a5e]/70 [backface-visibility:hidden]">
+                      <span className="absolute inset-[7%] rounded-lg border border-[#e0bd7a]/70" />
+                      <span className="font-display text-[clamp(0.9rem,2.4vw,1.6rem)] tracking-[0.3em] text-[#e9c986]">
+                        OKU24
+                      </span>
+                    </span>
+                    <span className="absolute inset-0 rounded-l-xl bg-gradient-to-bl from-[#f4e6cf] to-[#e3cba5] shadow-[inset_-10px_0_16px_rgb(91_56_30/0.22)] ring-1 ring-[#d9bd94] [backface-visibility:hidden] [transform:rotateY(180deg)]" />
+                  </span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>

@@ -220,3 +220,11 @@ export interface QuoteOfDay {
   locale: 'ru' | 'ky';
   book: { slug: string; title: string } | null;
 }
+
+/** Отзыв о магазине (карусель на главной) */
+export interface StoreReview {
+  id: string;
+  authorName: string;
+  text: string;
+  reviewedAt: string;
+}

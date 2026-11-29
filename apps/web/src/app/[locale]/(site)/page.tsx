@@ -1,7 +1,11 @@
 import { alternates } from '@/lib/seo';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { CategoriesSection } from '@/components/home/categories-section';
-import { CommunitySection, ReviewsSection } from '@/components/home/community-sections';
+import {
+  CommunitySection,
+  ReviewsSection,
+  StoreReviewsSection,
+} from '@/components/home/community-sections';
 import { FeaturedShelfSection } from '@/components/home/featured-shelf-section';
 import { Hero } from '@/components/home/hero';
 import { AboutSection, StripSection } from '@/components/home/info-sections';
@@ -23,6 +27,7 @@ import type {
   CategoryNode,
   LatestReview,
   QuoteOfDay,
+  StoreReview,
 } from '@/lib/types';
 
 // Каталог меняется из админки — страница собирается на каждый запрос (ответы API кэшируются в Redis)
@@ -45,7 +50,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   setRequestLocale(locale);
   const ts = await getTranslations('sections');
 
-  const [categories, popular, fresh, audiobooks, reviews, quote] = await Promise.all([
+  const [categories, popular, fresh, audiobooks, reviews, storeReviews, quote] = await Promise.all([
     safely(() => apiFetch<CategoryNode[]>('/categories'), [], 'categories'),
     safely(
       () => apiFetchPage<BookListItem>('/books?sort=popular&limit=12'),
@@ -59,6 +64,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       'audiobooks',
     ),
     safely(() => apiFetch<LatestReview[]>('/reviews/latest?limit=9'), [], 'latest reviews'),
+    safely(() => apiFetch<StoreReview[]>('/store-reviews'), [], 'store reviews'),
     safely(() => apiFetch<QuoteOfDay | null>(`/quotes/today?locale=${locale}`), null, 'quote'),
   ]);
 
@@ -107,6 +113,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <InteractiveTeaser />
       </Reveal>
       <Reveal>
+        <StoreReviewsSection reviews={storeReviews} locale={locale} />
         <ReviewsSection reviews={reviews} />
       </Reveal>
       <Reveal>

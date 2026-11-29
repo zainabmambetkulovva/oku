@@ -117,6 +117,21 @@ export interface TelegramLink {
   expiresAt: string;
 }
 
+export interface AdminStoreReview {
+  id: string;
+  authorName: string;
+  text: string;
+  reviewedAt: string;
+  isActive: boolean;
+}
+
+export interface StoreReviewInput {
+  authorName: string;
+  text: string;
+  reviewedAt: string;
+  isActive: boolean;
+}
+
 export interface AdminQuote {
   id: string;
   text: string;
@@ -352,6 +367,13 @@ export const adminApi = {
   updateQuote: (id: string, input: Partial<QuoteInput>) =>
     authFetch<AdminQuote>(`/admin/quotes/${id}`, { method: 'PATCH', ...json(input) }),
   deleteQuote: (id: string) => authFetch<void>(`/admin/quotes/${id}`, { method: 'DELETE' }),
+  storeReviews: () => authFetch<AdminStoreReview[]>('/admin/store-reviews'),
+  createStoreReview: (input: StoreReviewInput) =>
+    authFetch<AdminStoreReview>('/admin/store-reviews', { method: 'POST', ...json(input) }),
+  updateStoreReview: (id: string, input: Partial<StoreReviewInput>) =>
+    authFetch<AdminStoreReview>(`/admin/store-reviews/${id}`, { method: 'PATCH', ...json(input) }),
+  deleteStoreReview: (id: string) =>
+    authFetch<void>(`/admin/store-reviews/${id}`, { method: 'DELETE' }),
   siteContent: () => authFetch<ContentOverrides>('/admin/site-content'),
   saveSiteContent: (entries: Record<string, { ru: string; ky: string }>) =>
     authFetch<ContentOverrides>('/admin/site-content', { method: 'PUT', ...json({ entries }) }),

@@ -87,7 +87,12 @@ export function Carousel({
       >
         <ArrowRight className="size-4 rotate-180" />
       </button>
-      <ul ref={row} className="scroll-row">
+      {/* Прокручиваемый ряд доступен с клавиатуры (стрелки), даже если в карточках нет ссылок */}
+      <ul
+        ref={row}
+        tabIndex={0}
+        className="scroll-row rounded-[1.6rem] outline-none focus-visible:ring-2 focus-visible:ring-gold/60"
+      >
         {children}
       </ul>
       <button

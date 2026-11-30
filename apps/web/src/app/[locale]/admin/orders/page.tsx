@@ -64,7 +64,7 @@ export default function AdminOrdersPage() {
   return (
     <>
       <PageHeader title={t('title')} />
-      <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mb-4 grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <input
           type="search"
           value={search}
@@ -125,7 +125,7 @@ export default function AdminOrdersPage() {
             className={inputClass}
           />
         </label>
-        <label className="flex items-center gap-2 text-sm">
+        <label className="flex items-center gap-2 py-2.5 text-sm">
           <input
             type="checkbox"
             checked={filters.requiresReview}

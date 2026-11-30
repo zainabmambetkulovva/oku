@@ -47,6 +47,7 @@ test.describe('accessibility', () => {
 
   test('no serious violations in the account', async ({ page }) => {
     await page.goto('/ru/login?next=%2Fru%2Faccount');
+    await page.waitForLoadState('networkidle');
     await page
       .getByLabel('E-mail', { exact: true })
       .fill(process.env.SEED_USER_EMAIL ?? 'reader@e2e.oku24.kg');

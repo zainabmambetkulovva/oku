@@ -25,6 +25,8 @@ export async function generateMetadata({
     description: t('description'),
     // Адрес-оригинал задаёт каждая страница сама (иначе все страницы указывали бы на главную)
     metadataBase: new URL(siteUrl()),
+    applicationName: 'OKU24',
+    appleWebApp: { capable: true, title: 'OKU24', statusBarStyle: 'default' },
     openGraph: {
       title: t('title'),
       description: t('description'),

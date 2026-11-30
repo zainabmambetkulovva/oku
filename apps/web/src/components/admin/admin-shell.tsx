@@ -210,6 +210,15 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <span className="font-display text-lg text-cocoa">{t('title')}</span>
         </div>
         <main className="mx-auto w-full max-w-6xl p-4 sm:p-8">
+          {pathname !== '/admin' && (
+            <button
+              type="button"
+              onClick={() => (window.history.length > 1 ? router.back() : router.push('/admin'))}
+              className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/70 px-4 py-2 text-sm font-semibold text-cocoa shadow-sm hover:bg-beige"
+            >
+              ← {t('common.back')}
+            </button>
+          )}
           <TwoFactorBanner />
           {children}
         </main>

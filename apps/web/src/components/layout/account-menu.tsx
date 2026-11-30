@@ -76,16 +76,19 @@ export function AccountMenu({ className }: { className: string }) {
       <button
         type="button"
         className={className}
-        aria-label={t('menu')}
         aria-expanded={open}
         aria-haspopup="menu"
         onClick={() => setOpen((value) => !value)}
         data-testid="account-menu"
       >
-        <span className="grid size-8 place-items-center rounded-full bg-gradient-to-br from-[#e7cfa3] to-[#c49a5e] text-sm font-semibold text-white xl:bg-white/25 xl:from-transparent xl:to-transparent">
+        <span
+          aria-hidden="true"
+          className="grid size-8 place-items-center rounded-full bg-gradient-to-br from-[#e7cfa3] to-[#c49a5e] text-sm font-semibold text-white xl:bg-white/25 xl:from-transparent xl:to-transparent"
+        >
           {name.charAt(0).toUpperCase()}
         </span>
         <span className="hidden max-w-28 truncate xl:inline">{name}</span>
+        <span className="sr-only xl:hidden">{t('menu')}</span>
         {unread > 0 && (
           <span
             className="absolute top-1 right-1 size-2.5 rounded-full bg-[#b4442e] ring-2 ring-milk"

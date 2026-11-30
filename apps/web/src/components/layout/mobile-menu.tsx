@@ -5,7 +5,6 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, usePathname } from '@/i18n/navigation';
 import { useAuth } from '@/lib/auth';
-import { requestLogout } from './logout-button';
 import { CloseIcon, MenuIcon } from '../ui/icons';
 import { LanguageSwitcher } from './language-switcher';
 import { LogoBadge } from './logo';
@@ -83,30 +82,17 @@ export function MobileMenu() {
                   <CloseIcon />
                 </button>
               </div>
-              <nav className="flex flex-col gap-1">
+              <nav className="flex flex-col gap-2.5">
                 {links.map((link, index) => (
                   <Link
                     key={link.href}
                     href={link.href}
-                    className="rounded-xl px-3 py-3 text-base font-medium text-ink transition-colors hover:bg-beige motion-safe:animate-[rise-in_0.45s_cubic-bezier(0.2,0.8,0.2,1)_both]"
+                    className="flex items-center justify-between rounded-2xl border border-white/80 bg-white/70 px-4 py-3 text-base font-medium text-ink shadow-[0_6px_14px_-10px_rgb(58_35_24/0.4)] transition-colors hover:bg-beige motion-safe:animate-[rise-in_0.45s_cubic-bezier(0.2,0.8,0.2,1)_both]"
                     style={{ animationDelay: `${80 + index * 40}ms` }}
                   >
                     {link.label}
                   </Link>
                 ))}
-                {user && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setOpen(false);
-                      requestLogout();
-                    }}
-                    className="rounded-xl px-3 py-3 text-left text-base font-medium text-[#8a3524] hover:bg-beige"
-                  >
-                    {ta('logout')}{' '}
-                    <span className="text-sm font-normal text-muted">({user.email})</span>
-                  </button>
-                )}
               </nav>
               <LanguageSwitcher className="mt-auto pt-6 text-cocoa" />
             </div>

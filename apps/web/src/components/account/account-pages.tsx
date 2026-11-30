@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Link } from '@/i18n/navigation';
+import { requestLogout } from '../layout/logout-button';
 import { authFetch, useAuth } from '@/lib/auth';
 import { formatPrice } from '@/lib/format';
 import type { OrderDetails, Paginated } from '@/lib/types';
@@ -368,6 +369,18 @@ export function AccountOverview() {
         <p className="font-display text-2xl text-cocoa" data-testid="account-hello">
           {t('hello', { name })}
         </p>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <Link href="/account/profile" className={buttonClasses('outline', 'px-5 py-2.5 text-sm')}>
+            {t('editProfile')}
+          </Link>
+          <button
+            type="button"
+            onClick={requestLogout}
+            className="rounded-full border border-[#8a3524]/30 bg-white/60 px-5 py-2.5 text-sm font-semibold text-[#8a3524] transition hover:bg-[#8a3524] hover:text-milk"
+          >
+            {t('nav.logout')}
+          </button>
+        </div>
         {!user.emailVerified && (
           <div className="mt-4">
             <FormAlert tone="info">

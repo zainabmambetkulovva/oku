@@ -7,6 +7,7 @@ import {
   StoreReviewsSection,
 } from '@/components/home/community-sections';
 import { FeaturedShelfSection } from '@/components/home/featured-shelf-section';
+import { InstallCard } from '@/components/layout/install-card';
 import { Hero } from '@/components/home/hero';
 import { AboutSection, StripSection } from '@/components/home/info-sections';
 import { InteractiveTeaser } from '@/components/community/interactive-teaser';
@@ -79,6 +80,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   return (
     <>
       <Hero />
+      <InstallCard />
       {/* Новые поступления (книги для взрослых); пока обложек нет — блок не показывается */}
       <FeaturedShelfSection
         covers={NEW_ARRIVAL_COVERS}

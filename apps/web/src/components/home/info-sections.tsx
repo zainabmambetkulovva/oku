@@ -3,7 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { Butterfly, Sparkle } from '../ornaments/decor';
 import { ArrowRight, buttonClasses } from '../ui/button';
-import { BookOpenIcon, HeartIcon, LeafIcon, QuoteIcon, SupportIcon, TruckIcon } from '../ui/icons';
+import { BookOpenIcon, QuoteIcon, SupportIcon, TruckIcon } from '../ui/icons';
 import { booksFlowers, readingRoom } from '@/assets/illustrations';
 
 /** «Больше, чем просто книги»: окно-арка с горами, текст о магазине и три преимущества. */
@@ -69,38 +69,16 @@ export async function AboutSection() {
 /** Полоса преимуществ с цитатой о книгах. */
 export async function StripSection() {
   const t = await getTranslations('strip');
-  const items = [
-    { key: 'selected', Icon: LeafIcon, color: '#B8874A', motion: 'icon-sway' },
-    { key: 'delivery', Icon: TruckIcon, color: '#8C5E3C', motion: 'icon-drive' },
-    { key: 'love', Icon: HeartIcon, color: '#A8744F', motion: 'icon-beat' },
-  ] as const;
-
   return (
     <section className="container-page mt-6" aria-label={t('label')}>
-      <div className="card relative grid items-center gap-6 px-6 py-6 sm:px-8 lg:grid-cols-[minmax(0,1.6fr)_auto_minmax(0,0.9fr)] lg:py-4">
-        <ul className="grid gap-3 sm:grid-cols-3">
-          {items.map(({ key, Icon, color, motion }) => (
-            <li
-              key={key}
-              className="feature-tile"
-              style={{ '--tile': color } as React.CSSProperties}
-            >
-              <span className="feature-icon">
-                <Icon className={`size-5 ${motion}`} />
-              </span>
-              <span className="text-[0.84rem] leading-snug font-semibold text-ink/90">
-                {t(key)}
-              </span>
-            </li>
-          ))}
-        </ul>
+      <div className="card relative grid items-center gap-6 px-6 py-6 sm:px-8 lg:grid-cols-[auto_minmax(0,1fr)] lg:py-4">
         <Image
           src={booksFlowers}
           alt=""
           width={800}
           height={306}
           sizes="(min-width: 1024px) 18vw, 60vw"
-          className="mx-auto hidden h-auto w-56 drop-shadow-md sm:block lg:-my-8 lg:w-40 xl:w-56"
+          className="mx-auto h-auto w-44 drop-shadow-md sm:block lg:-my-8 lg:w-40 xl:w-56"
         />
         <blockquote className="flex items-start gap-3 border-t border-sand/60 pt-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
           <QuoteIcon className="size-6 shrink-0 text-gold" />

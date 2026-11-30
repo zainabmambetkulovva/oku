@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { getTranslations } from 'next-intl/server';
 import { Footer } from '@/components/layout/footer';
+import { BackButton } from '@/components/layout/back-button';
 import { Header } from '@/components/layout/header';
 import { FlyingButterflies } from '@/components/ornaments/flying-butterflies';
 import { AutoReveal } from '@/components/ui/auto-reveal';
@@ -26,6 +27,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
       <FlyingButterflies />
       <InteractionEffects />
       <AutoReveal />
+      <BackButton />
       <main id="main" tabIndex={-1} className="flex-1 outline-none">
         {children}
       </main>

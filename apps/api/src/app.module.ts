@@ -25,6 +25,7 @@ import { FavoritesModule } from './modules/favorites/favorites.module';
 import { ReviewsModule } from './modules/reviews/reviews.module';
 import { QuotesModule } from './modules/quotes/quotes.module';
 import { StoreReviewsModule } from './modules/store-reviews/store-reviews.module';
+import { AssistantModule } from './modules/assistant/assistant.module';
 import { SiteContentModule } from './modules/site-content/site-content.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { NewsletterModule } from './modules/newsletter/newsletter.module';
@@ -88,6 +89,7 @@ import { OrdersModule } from './modules/orders/orders.module';
     ReviewsModule,
     QuotesModule,
     SiteContentModule,
+    AssistantModule,
     StoreReviewsModule,
     NotificationsModule,
     NewsletterModule,

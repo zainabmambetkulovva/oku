@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { getTranslations } from 'next-intl/server';
 import { Footer } from '@/components/layout/footer';
+import { AssistantWidget } from '@/components/layout/assistant-widget';
 import { BackButton } from '@/components/layout/back-button';
 import { Header } from '@/components/layout/header';
 import { FlyingButterflies } from '@/components/ornaments/flying-butterflies';
@@ -35,6 +36,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
       <Toaster />
       <StoreSync />
       <LogoutDialog />
+      <AssistantWidget />
       <ConfirmHost />
     </>
   );

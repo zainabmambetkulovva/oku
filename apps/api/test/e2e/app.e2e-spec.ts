@@ -24,7 +24,8 @@ describe('Application (e2e)', () => {
           payments: 'test',
           googleLogin: expect.any(Boolean),
           adminTelegram2fa: expect.any(Boolean),
-          fileStorage: expect.any(Boolean),
+          aiAssistant: expect.any(Boolean),
+        fileStorage: expect.any(Boolean),
         },
       },
     });

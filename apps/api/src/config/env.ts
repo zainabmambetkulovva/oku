@@ -61,6 +61,11 @@ export const envSchema = z
     TELEGRAM_BOT_TOKEN: z.string().optional(),
     TELEGRAM_BOT_USERNAME: z.string().optional(),
 
+    // ИИ-помощник по подбору книг (Claude). Ключ — только в переменных окружения.
+    // Не задан — помощник на сайте не показывается
+    ANTHROPIC_API_KEY: z.string().optional(),
+    ASSISTANT_MODEL: z.string().optional(),
+
     // Почта: log — письма выводятся в лог (разработка), brevo — API Brevo, smtp — любой SMTP
     MAIL_TRANSPORT: z.enum(['log', 'brevo', 'smtp']).default('log'),
     // Ключ API Brevo (SMTP & API → API Keys). Только в переменных окружения

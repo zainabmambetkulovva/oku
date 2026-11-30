@@ -37,6 +37,7 @@ export class HealthController {
         payments: this.config.get('PAYMENT_PROVIDER', { infer: true }),
         googleLogin: Boolean(this.config.get('GOOGLE_CLIENT_ID', { infer: true })),
         adminTelegram2fa: Boolean(this.config.get('TELEGRAM_BOT_TOKEN', { infer: true })),
+        aiAssistant: Boolean(this.config.get('ANTHROPIC_API_KEY', { infer: true })),
         fileStorage: Boolean(this.config.get('S3_PUBLIC_BUCKET', { infer: true })),
       },
     };

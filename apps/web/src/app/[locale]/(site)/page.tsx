@@ -1,11 +1,7 @@
 import { alternates } from '@/lib/seo';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { CategoriesSection } from '@/components/home/categories-section';
-import {
-  CommunitySection,
-  ReviewsSection,
-  StoreReviewsSection,
-} from '@/components/home/community-sections';
+import { CommunitySection, StoreReviewsSection } from '@/components/home/community-sections';
 import { FeaturedShelfSection } from '@/components/home/featured-shelf-section';
 import { InstallCard } from '@/components/layout/install-card';
 import { Hero } from '@/components/home/hero';
@@ -26,7 +22,6 @@ import type {
   AudiobookListItem,
   BookListItem,
   CategoryNode,
-  LatestReview,
   QuoteOfDay,
   StoreReview,
 } from '@/lib/types';
@@ -51,7 +46,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   setRequestLocale(locale);
   const ts = await getTranslations('sections');
 
-  const [categories, popular, fresh, audiobooks, reviews, storeReviews, quote] = await Promise.all([
+  const [categories, popular, fresh, audiobooks, storeReviews, quote] = await Promise.all([
     safely(() => apiFetch<CategoryNode[]>('/categories'), [], 'categories'),
     safely(
       () => apiFetchPage<BookListItem>('/books?sort=popular&limit=12'),
@@ -64,7 +59,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       empty,
       'audiobooks',
     ),
-    safely(() => apiFetch<LatestReview[]>('/reviews/latest?limit=9'), [], 'latest reviews'),
     safely(() => apiFetch<StoreReview[]>('/store-reviews'), [], 'store reviews'),
     safely(() => apiFetch<QuoteOfDay | null>(`/quotes/today?locale=${locale}`), null, 'quote'),
   ]);
@@ -116,7 +110,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       </Reveal>
       <Reveal>
         <StoreReviewsSection reviews={storeReviews} locale={locale} />
-        <ReviewsSection reviews={reviews} />
       </Reveal>
       <Reveal>
         <CommunitySection />

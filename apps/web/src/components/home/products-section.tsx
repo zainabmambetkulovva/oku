@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
+import { FEATURED_COVERS, normalizeTitle } from '@/lib/featured-covers';
 import type { AudiobookListItem, BookListItem } from '@/lib/types';
 import { AudiobookCard, BookCard } from '../catalog/product-card';
 import { CornerOrnament } from '../ornaments/ornaments';
@@ -23,14 +24,12 @@ async function ViewAll({ href }: { href: string }) {
   );
 }
 
-async function EmptyShelf() {
-  const t = await getTranslations('sections');
-  return <p className="card p-8 text-center text-muted">{t('empty')}</p>;
-}
-
 /** «Книги, которые выбирают читатели»: текст слева, лента популярных книг справа. */
 export async function BestsellersSection({ books }: { books: BookListItem[] }) {
   const t = await getTranslations('sections');
+  // Книги магазина с обложками, присланными владельцем; ссылка ведёт на карточку
+  // книги в каталоге, если она там уже есть, иначе — в раздел «Детские книги»
+  const inCatalog = new Map(books.map((book) => [normalizeTitle(book.title), book]));
 
   return (
     <section className="relative mt-12" aria-labelledby="popular-title">
@@ -47,21 +46,35 @@ export async function BestsellersSection({ books }: { books: BookListItem[] }) {
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-ink/70">
             {t('bestsellersSubtitle')}
           </p>
-          <Link href="/books?sort=popular" className={buttonClasses('primary', 'mt-6')}>
+          <Link href="/books" className={buttonClasses('primary', 'mt-6')}>
             {t('toCatalog')} <ArrowRight />
           </Link>
         </div>
-        {books.length === 0 ? (
-          <EmptyShelf />
-        ) : (
-          <Carousel prevLabel={t('prev')} nextLabel={t('next')}>
-            {books.map((book) => (
-              <li key={book.id} className={SLIDE}>
-                <BookCard book={book} />
+        <Carousel prevLabel={t('prev')} nextLabel={t('next')}>
+          {FEATURED_COVERS.map((cover) => {
+            const book = inCatalog.get(normalizeTitle(cover.title));
+            return (
+              <li key={cover.key} className={`${SLIDE} lg:w-[calc((100%_-_4rem)/5)]`}>
+                <Link
+                  href={book ? `/books/${book.slug}` : '/kids'}
+                  className="card lift group flex h-full flex-col items-center p-4 text-center"
+                >
+                  <span className="grid aspect-[3/4] w-full place-items-end justify-items-center">
+                    <img
+                      src={cover.flat}
+                      alt=""
+                      loading="lazy"
+                      className="max-h-full max-w-full rounded-md object-contain shadow-[0_14px_24px_-12px_rgb(58_35_24/0.6)] transition-transform duration-500 group-hover:scale-105"
+                    />
+                  </span>
+                  <span className="mt-3 text-sm leading-snug font-semibold text-ink">
+                    {cover.title}
+                  </span>
+                </Link>
               </li>
-            ))}
-          </Carousel>
-        )}
+            );
+          })}
+        </Carousel>
       </div>
     </section>
   );

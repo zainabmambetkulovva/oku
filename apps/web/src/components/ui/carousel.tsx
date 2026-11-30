@@ -1,10 +1,10 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { ArrowRight } from './button';
 
 /**
- * Лента карточек со стрелками и точками, как в макете. Сама листается
+ * Лента карточек со стрелками, как в макете. Сама листается
  * (останавливается при наведении, фокусе и «уменьшить движение»), на телефоне —
  * пальцем. В конце возвращается к началу.
  */
@@ -12,7 +12,7 @@ export function Carousel({
   children,
   prevLabel,
   nextLabel,
-  autoplay = 5000,
+  autoplay = 6500,
   className = '',
 }: {
   children: React.ReactNode;
@@ -24,40 +24,43 @@ export function Carousel({
 }) {
   const row = useRef<HTMLUListElement>(null);
   const paused = useRef(false);
-  const [pages, setPages] = useState(1);
-  const [page, setPage] = useState(0);
 
-  const measure = useCallback(() => {
+  const frame = useRef(0);
+
+  /** Плавная неспешная прокрутка: родная smooth слишком быстрая. */
+  const glide = useCallback((to: number) => {
     const element = row.current;
     if (!element) return;
-    const total = Math.max(1, Math.ceil(element.scrollWidth / element.clientWidth - 0.05));
-    setPages(total);
-    const atEnd = element.scrollLeft + element.clientWidth >= element.scrollWidth - 4;
-    setPage(atEnd ? total - 1 : Math.round(element.scrollLeft / element.clientWidth));
-  }, []);
-
-  const scroll = useCallback((direction: 1 | -1) => {
-    const element = row.current;
-    if (!element) return;
-    const atEnd = element.scrollLeft + element.clientWidth >= element.scrollWidth - 4;
-    if (direction === 1 && atEnd) {
-      element.scrollTo({ left: 0, behavior: 'smooth' });
-      return;
-    }
-    element.scrollBy({ left: direction * element.clientWidth * 0.85, behavior: 'smooth' });
-  }, []);
-
-  useEffect(() => {
-    measure();
-    const element = row.current;
-    if (!element) return;
-    element.addEventListener('scroll', measure, { passive: true });
-    window.addEventListener('resize', measure);
-    return () => {
-      element.removeEventListener('scroll', measure);
-      window.removeEventListener('resize', measure);
+    cancelAnimationFrame(frame.current);
+    const from = element.scrollLeft;
+    const distance = to - from;
+    const duration = Math.min(2600, 1400 + Math.abs(distance) * 0.6);
+    const started = performance.now();
+    const previous = element.style.scrollSnapType;
+    element.style.scrollSnapType = 'none';
+    const step = (now: number) => {
+      const progress = Math.min(1, (now - started) / duration);
+      const eased =
+        progress < 0.5 ? 2 * progress * progress : 1 - Math.pow(-2 * progress + 2, 2) / 2;
+      element.scrollLeft = from + distance * eased;
+      if (progress < 1) frame.current = requestAnimationFrame(step);
+      else element.style.scrollSnapType = previous;
     };
-  }, [measure]);
+    frame.current = requestAnimationFrame(step);
+  }, []);
+
+  const scroll = useCallback(
+    (direction: 1 | -1) => {
+      const element = row.current;
+      if (!element) return;
+      const atEnd = element.scrollLeft + element.clientWidth >= element.scrollWidth - 4;
+      if (direction === 1 && atEnd) return glide(0);
+      glide(Math.max(0, element.scrollLeft + direction * element.clientWidth * 0.5));
+    },
+    [glide],
+  );
+
+  useEffect(() => () => cancelAnimationFrame(frame.current), []);
 
   useEffect(() => {
     if (!autoplay || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -103,16 +106,6 @@ export function Carousel({
       >
         <ArrowRight className="size-4" />
       </button>
-      {pages > 1 && (
-        <div className="mt-2 flex justify-center gap-1.5" aria-hidden="true">
-          {Array.from({ length: pages }, (_, index) => (
-            <span
-              key={index}
-              className={`h-1.5 rounded-full transition-all duration-300 ${index === page ? 'w-5 bg-cocoa' : 'w-1.5 bg-cocoa/25'}`}
-            />
-          ))}
-        </div>
-      )}
     </div>
   );
 }

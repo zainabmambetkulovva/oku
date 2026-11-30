@@ -15,9 +15,7 @@ test.describe('home page', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       'Каждая книга — целая вселенная',
     );
-    await expect(
-      page.getByRole('heading', { name: 'Книги, которые выбирают читатели' }),
-    ).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Книги', exact: true })).toBeVisible();
     // Категории из базы с иллюстрациями и отдельная карточка аудиокниг
     await expect(page.getByRole('link', { name: 'Открыть категорию: Психология' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Открыть категорию: Аудиокниги' })).toBeVisible();
@@ -67,15 +65,14 @@ test.describe('home page', () => {
     expect(response?.status()).toBe(404);
   });
 
-  test('shows the latest reviews or an invitation to leave one', async ({ page }) => {
+  test('shows store reviews as a carousel', async ({ page }) => {
     await page.goto('/ru');
     const section = page.locator('section', {
-      has: page.getByRole('heading', { name: 'Отзывы наших читателей' }),
+      has: page.getByRole('heading', { name: 'Что говорят о нашем магазине' }),
     });
-    await expect(section.getByRole('link', { name: 'Оставить отзыв' })).toBeVisible();
-    await expect(
-      section.getByRole('figure').or(section.getByText('Отзывов пока нет')).first(),
-    ).toBeVisible();
+    await expect(section.getByRole('figure').first()).toBeVisible();
+    // Пустого блока отзывов о книгах на главной больше нет
+    await expect(page.getByText('Отзывов пока нет')).toHaveCount(0);
   });
 
   test('adds books to the guest cart and keeps it after reload', async ({ page }) => {
@@ -83,11 +80,7 @@ test.describe('home page', () => {
     const badge = page.getByTestId('header-cart').getByTestId('count-badge');
     await expect(badge).toHaveCount(0);
 
-    const firstCard = page
-      .locator('#popular-title')
-      .locator('xpath=ancestor::section')
-      .getByRole('article')
-      .first();
+    const firstCard = page.getByRole('article').first();
     await firstCard.getByRole('button', { name: 'В корзину' }).click();
     await expect(firstCard.getByRole('button', { name: 'В корзине' })).toBeVisible();
     await expect(badge).toHaveText('1');

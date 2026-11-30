@@ -301,40 +301,6 @@
   }
 }
 
-/* Раскрытие книги в рисунке hero: повороты вокруг корешка */
-@keyframes hbk-open {
-  from {
-    transform: rotate(180deg);
-  }
-  to {
-    transform: rotate(var(--to, 0deg));
-  }
-}
-
-@keyframes hbk-appear {
-  0%,
-  30% {
-    opacity: 0;
-  }
-  60%,
-  100% {
-    opacity: 1;
-  }
-}
-
-/* Страница справа взлетает и ложится обратно */
-@keyframes hbk-flip {
-  0% {
-    transform: scaleX(-1) rotate(0deg);
-  }
-  50% {
-    transform: scaleX(-1) rotate(var(--to));
-  }
-  100% {
-    transform: scaleX(-1) rotate(calc(var(--to) * 0.15));
-  }
-}
-
 @keyframes hb-fade {
   0%,
   84% {

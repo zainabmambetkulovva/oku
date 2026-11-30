@@ -3,10 +3,9 @@
 import Image from 'next/image';
 import { useEffect, useRef } from 'react';
 import { Butterfly, Sparkle } from '../ornaments/decor';
-import { HeroBookOpening } from './hero-book-opening';
 import { HeroParticles } from './hero-particles';
 import { HeroScene } from './hero-scene';
-import { heroBook } from '@/assets/illustrations';
+import { heroBook, heroBookIntro } from '@/assets/illustrations';
 
 /**
  * Сцена первого экрана: арка с горами, подиум, раскрытая книга-мир, золотые кольца,
@@ -152,12 +151,21 @@ export function HeroStage({ label }: { label: string }) {
               sizes="(min-width: 1024px) 50vw, 94vw"
               className="h-auto w-full animate-[hb-book_0.9s_ease-out_3.4s_both] drop-shadow-[0_24px_30px_rgb(91_56_30/0.35)] motion-reduce:animate-none"
             />
-            {/* Книга раскрывается как на образце: обложка, веер страниц */}
+            {/* Сначала появляется золотая книга с взлетающими страницами, потом — книга-мир */}
             <div
-              className="pointer-events-none absolute inset-x-[4%] top-[18%] bottom-[2%] motion-reduce:hidden"
+              className="pointer-events-none absolute inset-x-[8%] top-[12%] bottom-[-6%] motion-reduce:hidden"
               aria-hidden="true"
+              style={{ animation: 'hb-fade 4s linear both' }}
             >
-              <HeroBookOpening />
+              <Image
+                src={heroBookIntro}
+                alt=""
+                width={1100}
+                height={825}
+                priority
+                sizes="(min-width: 1024px) 40vw, 80vw"
+                className="size-full animate-[book-reveal_1.6s_cubic-bezier(0.2,0.7,0.2,1)_0.2s_both] object-contain object-bottom"
+              />
             </div>
           </div>
         </div>

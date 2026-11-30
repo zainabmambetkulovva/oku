@@ -19,3 +19,4 @@ export { default as photoMountains } from './photo-mountains.webp';
 export { default as photoShelf } from './photo-shelf.webp';
 // Раскрытая книга в подвале (искры дорисованы в коде, см. footer.tsx)
 export { default as footerBook } from './footer-book.webp';
+export { default as heroBookIntro } from './hero-book-intro.webp';

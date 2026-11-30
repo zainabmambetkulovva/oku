@@ -64,6 +64,8 @@ export const envSchema = z
     // ИИ-помощник по подбору книг (Claude). Ключ — только в переменных окружения.
     // Не задан — помощник на сайте не показывается
     ANTHROPIC_API_KEY: z.string().optional(),
+    // Либо ключ Google (Gemini API, начинается с AIza) — тогда используется он
+    GEMINI_API_KEY: z.string().optional(),
     ASSISTANT_MODEL: z.string().optional(),
 
     // Почта: log — письма выводятся в лог (разработка), brevo — API Brevo, smtp — любой SMTP

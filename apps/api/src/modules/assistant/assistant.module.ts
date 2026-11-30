@@ -73,14 +73,25 @@ export class AssistantService {
   private readonly logger = new Logger(AssistantService.name);
   private readonly key: string | undefined;
   private readonly model: string;
+  private readonly provider: 'anthropic' | 'gemini';
   private catalog: { at: number; items: CatalogItem[] } | null = null;
 
   constructor(
     private readonly prisma: PrismaService,
     config: ConfigService<Env, true>,
   ) {
-    this.key = config.get('ANTHROPIC_API_KEY', { infer: true }) || undefined;
-    this.model = config.get('ASSISTANT_MODEL', { infer: true }) || 'claude-haiku-5-5';
+    // Ключ Google (Gemini) начинается с «AIza», ключ Anthropic — с «sk-ant-»: провайдер
+    // определяется по ключу, чтобы владельцу не нужно было ничего выбирать
+    this.key =
+      (
+        config.get('GEMINI_API_KEY', { infer: true }) ||
+        config.get('ANTHROPIC_API_KEY', { infer: true }) ||
+        ''
+      ).trim() || undefined;
+    this.provider = this.key?.startsWith('AIza') ? 'gemini' : 'anthropic';
+    this.model =
+      config.get('ASSISTANT_MODEL', { infer: true }) ||
+      (this.provider === 'gemini' ? 'gemini-2.5-flash' : 'claude-haiku-5-5');
   }
 
   get enabled(): boolean {
@@ -142,6 +153,86 @@ export class AssistantService {
     return items;
   }
 
+  /** Ответ модели выбранного провайдера; при отказе — 503 с безопасным кодом причины. */
+  private async complete(
+    system: string,
+    messages: { role: 'user' | 'assistant'; content: string }[],
+  ): Promise<string> {
+    const gemini = this.provider === 'gemini';
+    const response = await fetch(
+      gemini
+        ? `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(this.model)}:generateContent`
+        : 'https://api.anthropic.com/v1/messages',
+      {
+        method: 'POST',
+        headers: gemini
+          ? { 'content-type': 'application/json', 'x-goog-api-key': this.key! }
+          : {
+              'content-type': 'application/json',
+              'x-api-key': this.key!,
+              'anthropic-version': '2023-06-01',
+            },
+        body: JSON.stringify(
+          gemini
+            ? {
+                systemInstruction: { parts: [{ text: system }] },
+                contents: messages.map((message) => ({
+                  role: message.role === 'user' ? 'user' : 'model',
+                  parts: [{ text: message.content }],
+                })),
+                generationConfig: { maxOutputTokens: 700 },
+              }
+            : { model: this.model, max_tokens: 600, system, messages },
+        ),
+        signal: AbortSignal.timeout(25_000),
+      },
+    ).catch((error: Error) => {
+      this.logger.warn(`${this.provider} request failed: ${error.message}`);
+      throw new ServiceUnavailableException({
+        message: 'Assistant is temporarily unavailable',
+        details: { reason: 'network' },
+      });
+    });
+
+    if (!response.ok) {
+      const detail = (await response.json().catch(() => null)) as {
+        error?: { type?: string; status?: string; message?: string };
+      } | null;
+      const text = [detail?.error?.type, detail?.error?.status, detail?.error?.message]
+        .join(' ')
+        .toLowerCase();
+      // Только код причины: ключ и текст ошибки провайдера наружу не отдаём
+      const reason =
+        response.status === 401 ||
+        response.status === 403 ||
+        text.includes('api key not valid') ||
+        text.includes('api_key_invalid')
+          ? 'invalid_key'
+          : text.includes('credit') || text.includes('billing')
+            ? 'billing'
+            : response.status === 404 || text.includes('model')
+              ? 'model'
+              : response.status === 429
+                ? 'rate_limit'
+                : 'unavailable';
+      this.logger.warn(
+        `${this.provider} answered ${response.status} (${reason}): ${detail?.error?.type ?? detail?.error?.status ?? ''} ${detail?.error?.message ?? ''}`,
+      );
+      throw new ServiceUnavailableException({
+        message: 'Assistant is temporarily unavailable',
+        details: { reason },
+      });
+    }
+
+    const body = (await response.json()) as {
+      content?: { type: string; text?: string }[];
+      candidates?: { content?: { parts?: { text?: string }[] } }[];
+    };
+    return gemini
+      ? (body.candidates?.[0]?.content?.parts?.map((part) => part.text ?? '').join('') ?? '').trim()
+      : (body.content?.find((part) => part.type === 'text')?.text?.trim() ?? '');
+  }
+
   async chat(dto: ChatDto) {
     if (!this.key) throw new ServiceUnavailableException('Assistant is not configured');
     const catalog = await this.loadCatalog();
@@ -168,53 +259,7 @@ export class AssistantService {
       list || '(каталог пока пуст)',
     ].join('\n');
 
-    const response = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        'x-api-key': this.key,
-        'anthropic-version': '2023-06-01',
-      },
-      body: JSON.stringify({
-        model: this.model,
-        max_tokens: 600,
-        system,
-        messages: dto.messages,
-      }),
-      signal: AbortSignal.timeout(25_000),
-    }).catch((error: Error) => {
-      this.logger.warn(`Anthropic request failed: ${error.message}`);
-      throw new ServiceUnavailableException({
-        message: 'Assistant is temporarily unavailable',
-        details: { reason: 'network' },
-      });
-    });
-    if (!response.ok) {
-      const detail = (await response.json().catch(() => null)) as {
-        error?: { type?: string; message?: string };
-      } | null;
-      const text = `${detail?.error?.type ?? ''} ${detail?.error?.message ?? ''}`.toLowerCase();
-      // Только код причины: ключ и текст ошибки провайдера наружу не отдаём
-      const reason =
-        response.status === 401 || response.status === 403
-          ? 'invalid_key'
-          : text.includes('credit') || text.includes('billing')
-            ? 'billing'
-            : response.status === 404 || text.includes('model')
-              ? 'model'
-              : response.status === 429
-                ? 'rate_limit'
-                : 'unavailable';
-      this.logger.warn(
-        `Anthropic answered ${response.status} (${reason}): ${detail?.error?.type ?? ''} ${detail?.error?.message ?? ''}`,
-      );
-      throw new ServiceUnavailableException({
-        message: 'Assistant is temporarily unavailable',
-        details: { reason },
-      });
-    }
-    const body = (await response.json()) as { content?: { type: string; text?: string }[] };
-    const raw = body.content?.find((part) => part.type === 'text')?.text?.trim() ?? '';
+    const raw = await this.complete(system, dto.messages);
 
     const match = /^SLUGS:\s*(.*)$/im.exec(raw);
     const text = raw.replace(/^SLUGS:.*$/gim, '').trim();

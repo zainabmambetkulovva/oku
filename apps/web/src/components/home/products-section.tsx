@@ -57,19 +57,21 @@ export async function BestsellersSection({ books }: { books: BookListItem[] }) {
               <li key={cover.key} className={`${SLIDE} lg:w-[calc((100%_-_4rem)/5)]`}>
                 <Link
                   href={book ? `/books/${book.slug}` : '/kids'}
-                  className="card lift group flex h-full flex-col items-center p-4 text-center"
+                  aria-label={cover.title}
+                  className="group relative grid aspect-[3/4] w-full place-items-end justify-items-center px-1 pb-3 outline-none focus-visible:ring-2 focus-visible:ring-gold/60"
                 >
-                  <span className="grid aspect-[3/4] w-full place-items-end justify-items-center">
-                    <img
-                      src={cover.flat}
-                      alt=""
-                      loading="lazy"
-                      className="max-h-full max-w-full rounded-md object-contain shadow-[0_14px_24px_-12px_rgb(58_35_24/0.6)] transition-transform duration-500 group-hover:scale-105"
-                    />
-                  </span>
-                  <span className="mt-3 text-sm leading-snug font-semibold text-ink">
-                    {cover.title}
-                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-[12%] bottom-1 h-4 bg-[radial-gradient(ellipse_at_center,rgb(58_35_24/0.4),transparent_70%)]"
+                  />
+                  <img
+                    src={cover.src}
+                    alt=""
+                    width={cover.width}
+                    height={cover.height}
+                    loading="lazy"
+                    className="max-h-full max-w-full object-contain relative transition-transform duration-500 group-hover:-translate-y-2 group-hover:scale-105"
+                  />
                 </Link>
               </li>
             );

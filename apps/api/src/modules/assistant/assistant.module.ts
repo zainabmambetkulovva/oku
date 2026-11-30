@@ -73,7 +73,7 @@ export class AssistantService {
   private readonly logger = new Logger(AssistantService.name);
   private readonly key: string | undefined;
   private readonly model: string;
-  private readonly provider: 'anthropic' | 'gemini';
+  private readonly provider: 'anthropic' | 'gemini' | 'xai';
   private catalog: { at: number; items: CatalogItem[] } | null = null;
 
   constructor(
@@ -84,14 +84,21 @@ export class AssistantService {
     // определяется по ключу, чтобы владельцу не нужно было ничего выбирать
     this.key =
       (
+        config.get('XAI_API_KEY', { infer: true }) ||
         config.get('GEMINI_API_KEY', { infer: true }) ||
         config.get('ANTHROPIC_API_KEY', { infer: true }) ||
         ''
       ).trim() || undefined;
-    this.provider = this.key?.startsWith('AIza') ? 'gemini' : 'anthropic';
+    this.provider = this.key?.startsWith('xai-')
+      ? 'xai'
+      : this.key?.startsWith('AIza')
+        ? 'gemini'
+        : 'anthropic';
     this.model =
       config.get('ASSISTANT_MODEL', { infer: true }) ||
-      (this.provider === 'gemini' ? 'gemini-2.5-flash' : 'claude-haiku-5-5');
+      { xai: 'grok-3-mini', gemini: 'gemini-2.5-flash', anthropic: 'claude-haiku-5-5' }[
+        this.provider
+      ];
   }
 
   get enabled(): boolean {
@@ -159,19 +166,24 @@ export class AssistantService {
     messages: { role: 'user' | 'assistant'; content: string }[],
   ): Promise<string> {
     const gemini = this.provider === 'gemini';
+    const xai = this.provider === 'xai';
     const response = await fetch(
       gemini
         ? `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(this.model)}:generateContent`
-        : 'https://api.anthropic.com/v1/messages',
+        : xai
+          ? 'https://api.x.ai/v1/chat/completions'
+          : 'https://api.anthropic.com/v1/messages',
       {
         method: 'POST',
         headers: gemini
           ? { 'content-type': 'application/json', 'x-goog-api-key': this.key! }
-          : {
-              'content-type': 'application/json',
-              'x-api-key': this.key!,
-              'anthropic-version': '2023-06-01',
-            },
+          : xai
+            ? { 'content-type': 'application/json', authorization: `Bearer ${this.key}` }
+            : {
+                'content-type': 'application/json',
+                'x-api-key': this.key!,
+                'anthropic-version': '2023-06-01',
+              },
         body: JSON.stringify(
           gemini
             ? {
@@ -182,7 +194,13 @@ export class AssistantService {
                 })),
                 generationConfig: { maxOutputTokens: 700 },
               }
-            : { model: this.model, max_tokens: 600, system, messages },
+            : xai
+              ? {
+                  model: this.model,
+                  max_tokens: 700,
+                  messages: [{ role: 'system', content: system }, ...messages],
+                }
+              : { model: this.model, max_tokens: 600, system, messages },
         ),
         signal: AbortSignal.timeout(25_000),
       },
@@ -196,9 +214,16 @@ export class AssistantService {
 
     if (!response.ok) {
       const detail = (await response.json().catch(() => null)) as {
-        error?: { type?: string; status?: string; message?: string };
+        error?: { type?: string; status?: string; message?: string } | string;
+        code?: string;
       } | null;
-      const text = [detail?.error?.type, detail?.error?.status, detail?.error?.message]
+      const err = typeof detail?.error === 'string' ? { message: detail.error } : detail?.error;
+      const text = [
+        err && 'type' in err ? err.type : '',
+        err && 'status' in err ? err.status : '',
+        err?.message,
+        detail?.code,
+      ]
         .join(' ')
         .toLowerCase();
       // Только код причины: ключ и текст ошибки провайдера наружу не отдаём
@@ -207,21 +232,23 @@ export class AssistantService {
         text.includes('is disabled') ||
         text.includes('service_disabled')
           ? 'api_disabled'
-          : text.includes('api key not valid') ||
-              text.includes('api_key_invalid') ||
-              response.status === 401
-            ? 'invalid_key'
-            : response.status === 403
-              ? 'forbidden'
-              : text.includes('credit') || text.includes('billing')
-                ? 'billing'
+          : text.includes('credit') || text.includes('billing') || text.includes('spending limit')
+            ? 'billing'
+            : text.includes('api key not valid') ||
+                text.includes('api_key_invalid') ||
+                text.includes('incorrect api key') ||
+                text.includes('invalid api key') ||
+                response.status === 401
+              ? 'invalid_key'
+              : response.status === 403
+                ? 'forbidden'
                 : response.status === 404 || text.includes('model')
                   ? 'model'
                   : response.status === 429
                     ? 'rate_limit'
                     : 'unavailable';
       this.logger.warn(
-        `${this.provider} answered ${response.status} (${reason}): ${detail?.error?.type ?? detail?.error?.status ?? ''} ${detail?.error?.message ?? ''}`,
+        `${this.provider} answered ${response.status} (${reason}): ${text.trim().slice(0, 200)}`,
       );
       throw new ServiceUnavailableException({
         message: 'Assistant is temporarily unavailable',
@@ -232,7 +259,9 @@ export class AssistantService {
     const body = (await response.json()) as {
       content?: { type: string; text?: string }[];
       candidates?: { content?: { parts?: { text?: string }[] } }[];
+      choices?: { message?: { content?: string } }[];
     };
+    if (xai) return (body.choices?.[0]?.message?.content ?? '').trim();
     return gemini
       ? (body.candidates?.[0]?.content?.parts?.map((part) => part.text ?? '').join('') ?? '').trim()
       : (body.content?.find((part) => part.type === 'text')?.text?.trim() ?? '');

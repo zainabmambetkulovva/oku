@@ -38,6 +38,7 @@ export class HealthController {
         googleLogin: Boolean(this.config.get('GOOGLE_CLIENT_ID', { infer: true })),
         adminTelegram2fa: Boolean(this.config.get('TELEGRAM_BOT_TOKEN', { infer: true })),
         aiAssistant: Boolean(
+          this.config.get('XAI_API_KEY', { infer: true }) ||
           this.config.get('GEMINI_API_KEY', { infer: true }) ||
           this.config.get('ANTHROPIC_API_KEY', { infer: true }),
         ),

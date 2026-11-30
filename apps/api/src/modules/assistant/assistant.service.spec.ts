@@ -68,3 +68,43 @@ describe('AssistantService with a Google (Gemini) key', () => {
     ).rejects.toMatchObject({ response: { details: { reason: 'invalid_key' } } });
   });
 });
+
+describe('AssistantService with an xAI (Grok) key', () => {
+  afterEach(() => jest.restoreAllMocks());
+
+  it('calls the xAI chat completions API with a Bearer key', async () => {
+    const fetchMock = jest.spyOn(global, 'fetch').mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          choices: [{ message: { content: 'Читайте «Джамиля».\nSLUGS: book:jamila' } }],
+        }),
+        { status: 200 },
+      ),
+    );
+    const assistant = service({ XAI_API_KEY: 'xai-test' });
+    const result = await assistant.chat({
+      locale: 'ru',
+      messages: [{ role: 'user', content: 'привет' }],
+    });
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(String(url)).toBe('https://api.x.ai/v1/chat/completions');
+    expect((init?.headers as Record<string, string>).authorization).toBe('Bearer xai-test');
+    const body = JSON.parse(String(init?.body));
+    expect(body.model).toBe('grok-3-mini');
+    expect(body.messages[0].role).toBe('system');
+    expect(body.messages[1]).toEqual({ role: 'user', content: 'привет' });
+    expect(result.products).toHaveLength(1);
+  });
+
+  it('reports missing credits as billing', async () => {
+    jest
+      .spyOn(global, 'fetch')
+      .mockResolvedValue(
+        new Response(JSON.stringify({ error: 'Your team has no credits' }), { status: 403 }),
+      );
+    const assistant = service({ XAI_API_KEY: 'xai-test' });
+    await expect(
+      assistant.chat({ locale: 'ru', messages: [{ role: 'user', content: 'x' }] }),
+    ).rejects.toMatchObject({ response: { details: { reason: 'billing', provider: 'xai' } } });
+  });
+});

@@ -1376,7 +1376,7 @@
     "thinking": "Подбираю…",
     "error": "Помощник сейчас недоступен. Попробуйте позже или откройте каталог.",
     "reason": {
-      "invalid_key": "Для владельца сайта: ключ ИИ не принят — проверьте GEMINI_API_KEY (или ANTHROPIC_API_KEY) на Vercel.",
+      "invalid_key": "Для владельца сайта: ключ ИИ не принят — проверьте XAI_API_KEY (или GEMINI_API_KEY / ANTHROPIC_API_KEY) на Vercel.",
       "billing": "Для владельца сайта: на счёте Anthropic нет средств — пополните баланс.",
       "model": "Для владельца сайта: модель недоступна для этого ключа — задайте ASSISTANT_MODEL.",
       "api_disabled": "Для владельца сайта: в Google Cloud Console для проекта ключа не включён сервис «Generative Language API» — включите его.",

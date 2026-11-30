@@ -108,3 +108,24 @@ describe('AssistantService with an xAI (Grok) key', () => {
     ).rejects.toMatchObject({ response: { details: { reason: 'billing', provider: 'xai' } } });
   });
 });
+
+describe('AssistantService with a Groq key', () => {
+  afterEach(() => jest.restoreAllMocks());
+
+  it('calls the Groq OpenAI-compatible API', async () => {
+    const fetchMock = jest.spyOn(global, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify({ choices: [{ message: { content: 'Привет!' } }] }), {
+        status: 200,
+      }),
+    );
+    const result = await service({ GROQ_API_KEY: 'gsk_test' }).chat({
+      locale: 'ru',
+      messages: [{ role: 'user', content: 'привет' }],
+    });
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(String(url)).toBe('https://api.groq.com/openai/v1/chat/completions');
+    expect((init?.headers as Record<string, string>).authorization).toBe('Bearer gsk_test');
+    expect(JSON.parse(String(init?.body)).model).toBe('llama-3.3-70b-versatile');
+    expect(result.text).toBe('Привет!');
+  });
+});

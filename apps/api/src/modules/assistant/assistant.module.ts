@@ -73,7 +73,7 @@ export class AssistantService {
   private readonly logger = new Logger(AssistantService.name);
   private readonly key: string | undefined;
   private readonly model: string;
-  private readonly provider: 'anthropic' | 'gemini' | 'xai';
+  private readonly provider: 'anthropic' | 'gemini' | 'xai' | 'groq';
   private catalog: { at: number; items: CatalogItem[] } | null = null;
 
   constructor(
@@ -84,21 +84,27 @@ export class AssistantService {
     // определяется по ключу, чтобы владельцу не нужно было ничего выбирать
     this.key =
       (
+        config.get('GROQ_API_KEY', { infer: true }) ||
         config.get('XAI_API_KEY', { infer: true }) ||
         config.get('GEMINI_API_KEY', { infer: true }) ||
         config.get('ANTHROPIC_API_KEY', { infer: true }) ||
         ''
       ).trim() || undefined;
-    this.provider = this.key?.startsWith('xai-')
-      ? 'xai'
-      : this.key?.startsWith('AIza')
-        ? 'gemini'
-        : 'anthropic';
+    this.provider = this.key?.startsWith('gsk_')
+      ? 'groq'
+      : this.key?.startsWith('xai-')
+        ? 'xai'
+        : this.key?.startsWith('AIza')
+          ? 'gemini'
+          : 'anthropic';
     this.model =
       config.get('ASSISTANT_MODEL', { infer: true }) ||
-      { xai: 'grok-3-mini', gemini: 'gemini-2.5-flash', anthropic: 'claude-haiku-5-5' }[
-        this.provider
-      ];
+      {
+        groq: 'llama-3.3-70b-versatile',
+        xai: 'grok-3-mini',
+        gemini: 'gemini-2.5-flash',
+        anthropic: 'claude-haiku-5-5',
+      }[this.provider];
   }
 
   get enabled(): boolean {
@@ -166,12 +172,15 @@ export class AssistantService {
     messages: { role: 'user' | 'assistant'; content: string }[],
   ): Promise<string> {
     const gemini = this.provider === 'gemini';
-    const xai = this.provider === 'xai';
+    // xAI и Groq говорят на одном «языке» (OpenAI-совместимый чат)
+    const xai = this.provider === 'xai' || this.provider === 'groq';
     const response = await fetch(
       gemini
         ? `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(this.model)}:generateContent`
         : xai
-          ? 'https://api.x.ai/v1/chat/completions'
+          ? this.provider === 'groq'
+            ? 'https://api.groq.com/openai/v1/chat/completions'
+            : 'https://api.x.ai/v1/chat/completions'
           : 'https://api.anthropic.com/v1/messages',
       {
         method: 'POST',

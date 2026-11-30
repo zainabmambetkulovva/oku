@@ -68,6 +68,8 @@ export const envSchema = z
     GEMINI_API_KEY: z.string().optional(),
     // Или ключ xAI (Grok, начинается с xai-)
     XAI_API_KEY: z.string().optional(),
+    // Или ключ Groq (console.groq.com, начинается с gsk_)
+    GROQ_API_KEY: z.string().optional(),
     ASSISTANT_MODEL: z.string().optional(),
 
     // Почта: log — письма выводятся в лог (разработка), brevo — API Brevo, smtp — любой SMTP

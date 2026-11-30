@@ -163,9 +163,9 @@ export function AssistantWidget() {
             {failed && (
               <div className="text-sm text-[#8a3524]">
                 <p>{t('error')}</p>
-                {['invalid_key', 'billing', 'model'].includes(failed) && (
-                  <p className="mt-1 text-xs text-ink/60">{t(`reason.${failed}`)}</p>
-                )}
+                {['invalid_key', 'billing', 'model', 'api_disabled', 'forbidden'].includes(
+                  failed,
+                ) && <p className="mt-1 text-xs text-ink/60">{t(`reason.${failed}`)}</p>}
               </div>
             )}
             <div ref={end} />

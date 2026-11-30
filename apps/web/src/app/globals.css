@@ -301,6 +301,52 @@
   }
 }
 
+/* Золотая книга раскрывается: обложка расходится, страницы-лепестки поднимаются веером */
+@keyframes hbg-base {
+  from {
+    opacity: 0;
+    transform: scaleX(0.55);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes hbg-left {
+  0% {
+    opacity: 0;
+    transform: rotate(-78deg) scale(0.9);
+  }
+  25% {
+    opacity: 1;
+  }
+  70% {
+    transform: rotate(4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes hbg-right {
+  0% {
+    opacity: 0;
+    transform: rotate(78deg) scale(0.9);
+  }
+  25% {
+    opacity: 1;
+  }
+  70% {
+    transform: rotate(-4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @keyframes hb-fade {
   0%,
   84% {

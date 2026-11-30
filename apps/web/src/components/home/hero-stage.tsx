@@ -157,15 +157,37 @@ export function HeroStage({ label }: { label: string }) {
               aria-hidden="true"
               style={{ animation: 'hb-fade 4s linear both' }}
             >
-              <Image
-                src={heroBookIntro}
-                alt=""
-                width={1100}
-                height={825}
-                priority
-                sizes="(min-width: 1024px) 40vw, 80vw"
-                className="size-full animate-[book-reveal_1.6s_cubic-bezier(0.2,0.7,0.2,1)_0.2s_both] object-contain object-bottom"
-              />
+              {/* Один рисунок в трёх слоях: основание, левые и правые страницы */}
+              {[
+                {
+                  clip: 'inset(55% 0 0 0)',
+                  animation: 'hbg-base 1.1s cubic-bezier(0.3,0.7,0.2,1) 0.1s both',
+                },
+                {
+                  clip: 'inset(0 50% 45% 0)',
+                  animation: 'hbg-left 2.1s cubic-bezier(0.25,0.8,0.25,1) 0.7s both',
+                },
+                {
+                  clip: 'inset(0 0 45% 50%)',
+                  animation: 'hbg-right 2.1s cubic-bezier(0.25,0.8,0.25,1) 1s both',
+                },
+              ].map((layer) => (
+                <Image
+                  key={layer.clip}
+                  src={heroBookIntro}
+                  alt=""
+                  width={1100}
+                  height={825}
+                  priority
+                  sizes="(min-width: 1024px) 40vw, 80vw"
+                  className="absolute inset-0 size-full object-contain object-bottom"
+                  style={{
+                    clipPath: layer.clip,
+                    animation: layer.animation,
+                    transformOrigin: '50% 72%',
+                  }}
+                />
+              ))}
             </div>
           </div>
         </div>

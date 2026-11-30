@@ -203,24 +203,29 @@ export class AssistantService {
         .toLowerCase();
       // Только код причины: ключ и текст ошибки провайдера наружу не отдаём
       const reason =
-        response.status === 401 ||
-        response.status === 403 ||
-        text.includes('api key not valid') ||
-        text.includes('api_key_invalid')
-          ? 'invalid_key'
-          : text.includes('credit') || text.includes('billing')
-            ? 'billing'
-            : response.status === 404 || text.includes('model')
-              ? 'model'
-              : response.status === 429
-                ? 'rate_limit'
-                : 'unavailable';
+        text.includes('has not been used') ||
+        text.includes('is disabled') ||
+        text.includes('service_disabled')
+          ? 'api_disabled'
+          : text.includes('api key not valid') ||
+              text.includes('api_key_invalid') ||
+              response.status === 401
+            ? 'invalid_key'
+            : response.status === 403
+              ? 'forbidden'
+              : text.includes('credit') || text.includes('billing')
+                ? 'billing'
+                : response.status === 404 || text.includes('model')
+                  ? 'model'
+                  : response.status === 429
+                    ? 'rate_limit'
+                    : 'unavailable';
       this.logger.warn(
         `${this.provider} answered ${response.status} (${reason}): ${detail?.error?.type ?? detail?.error?.status ?? ''} ${detail?.error?.message ?? ''}`,
       );
       throw new ServiceUnavailableException({
         message: 'Assistant is temporarily unavailable',
-        details: { reason },
+        details: { reason, provider: this.provider, status: response.status },
       });
     }
 

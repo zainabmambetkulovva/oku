@@ -9,6 +9,8 @@ describe('AI assistant (e2e)', () => {
     body: { system: string; messages: unknown[] };
   }[];
   let answer: string;
+  let status = 200;
+  let errorBody: unknown = null;
 
   beforeAll(async () => {
     t = await createTestApp();
@@ -19,8 +21,8 @@ describe('AI assistant (e2e)', () => {
           body: JSON.parse(String(init?.body)),
         });
         return new globalThis.Response(
-          JSON.stringify({ content: [{ type: 'text', text: answer }] }),
-          { status: 200 },
+          JSON.stringify(errorBody ?? { content: [{ type: 'text', text: answer }] }),
+          { status },
         );
       }
       return realFetch(input, init);
@@ -31,6 +33,8 @@ describe('AI assistant (e2e)', () => {
     await truncateAll(t.prisma);
     requests = [];
     answer = '';
+    status = 200;
+    errorBody = null;
   });
 
   afterAll(async () => {
@@ -67,6 +71,18 @@ describe('AI assistant (e2e)', () => {
     expect(requests[0].headers['x-api-key']).toBe('test-ai-key');
     expect(requests[0].body.system).toContain('[book:jamila]');
     expect(requests[0].body.system).not.toContain('Черновик');
+  });
+
+  it('tells why the provider refused without leaking details', async () => {
+    status = 401;
+    errorBody = { error: { type: 'authentication_error', message: 'invalid x-api-key' } };
+    const response = await t
+      .http()
+      .post('/api/v1/assistant/chat')
+      .send({ locale: 'ru', messages: [{ role: 'user', content: 'привет' }] })
+      .expect(503);
+    expect(response.body.details).toEqual({ reason: 'invalid_key' });
+    expect(JSON.stringify(response.body)).not.toContain('x-api-key');
   });
 
   it('validates the request', async () => {

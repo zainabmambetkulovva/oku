@@ -32,7 +32,7 @@ export function AssistantWidget() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
   const end = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -58,7 +58,7 @@ export function AssistantWidget() {
     setMessages(next);
     setInput('');
     setBusy(true);
-    setFailed(false);
+    setFailed(null);
     try {
       const response = await fetch(`${apiBaseUrl()}/assistant/chat`, {
         method: 'POST',
@@ -68,14 +68,19 @@ export function AssistantWidget() {
           messages: next.slice(-10).map(({ role, content }) => ({ role, content })),
         }),
       });
-      if (!response.ok) throw new Error(String(response.status));
+      if (!response.ok) {
+        const body = (await response.json().catch(() => null)) as {
+          details?: { reason?: string };
+        } | null;
+        throw new Error(body?.details?.reason ?? 'unavailable');
+      }
       const json = (await response.json()) as { data: { text: string; products: Product[] } };
       setMessages([
         ...next,
         { role: 'assistant', ...{ content: json.data.text, products: json.data.products } },
       ]);
-    } catch {
-      setFailed(true);
+    } catch (error) {
+      setFailed(error instanceof Error ? error.message : 'unavailable');
     } finally {
       setBusy(false);
     }
@@ -155,7 +160,14 @@ export function AssistantWidget() {
               </div>
             ))}
             {busy && <p className="animate-pulse text-sm text-muted">{t('thinking')}</p>}
-            {failed && <p className="text-sm text-[#8a3524]">{t('error')}</p>}
+            {failed && (
+              <div className="text-sm text-[#8a3524]">
+                <p>{t('error')}</p>
+                {['invalid_key', 'billing', 'model'].includes(failed) && (
+                  <p className="mt-1 text-xs text-ink/60">{t(`reason.${failed}`)}</p>
+                )}
+              </div>
+            )}
             <div ref={end} />
           </div>
           <form onSubmit={send} className="flex gap-2 border-t border-sand/70 p-3">

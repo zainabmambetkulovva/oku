@@ -184,11 +184,34 @@ export class AssistantService {
       signal: AbortSignal.timeout(25_000),
     }).catch((error: Error) => {
       this.logger.warn(`Anthropic request failed: ${error.message}`);
-      return null;
+      throw new ServiceUnavailableException({
+        message: 'Assistant is temporarily unavailable',
+        details: { reason: 'network' },
+      });
     });
-    if (!response?.ok) {
-      this.logger.warn(`Anthropic answered ${response?.status ?? 'no response'}`);
-      throw new ServiceUnavailableException('Assistant is temporarily unavailable');
+    if (!response.ok) {
+      const detail = (await response.json().catch(() => null)) as {
+        error?: { type?: string; message?: string };
+      } | null;
+      const text = `${detail?.error?.type ?? ''} ${detail?.error?.message ?? ''}`.toLowerCase();
+      // Только код причины: ключ и текст ошибки провайдера наружу не отдаём
+      const reason =
+        response.status === 401 || response.status === 403
+          ? 'invalid_key'
+          : text.includes('credit') || text.includes('billing')
+            ? 'billing'
+            : response.status === 404 || text.includes('model')
+              ? 'model'
+              : response.status === 429
+                ? 'rate_limit'
+                : 'unavailable';
+      this.logger.warn(
+        `Anthropic answered ${response.status} (${reason}): ${detail?.error?.type ?? ''} ${detail?.error?.message ?? ''}`,
+      );
+      throw new ServiceUnavailableException({
+        message: 'Assistant is temporarily unavailable',
+        details: { reason },
+      });
     }
     const body = (await response.json()) as { content?: { type: string; text?: string }[] };
     const raw = body.content?.find((part) => part.type === 'text')?.text?.trim() ?? '';

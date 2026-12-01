@@ -301,66 +301,14 @@
   }
 }
 
-/* Золотая книга раскрывается: обложка расходится, страницы-лепестки поднимаются веером */
-@keyframes hbg-base {
+/* Книга неспешно приближается: из глубины сцены вперёд, с плавным появлением */
+@keyframes hb-approach {
   from {
     opacity: 0;
-    transform: scaleX(0.55);
+    transform: translateY(8%) scale(0.62);
   }
-  to {
+  35% {
     opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes hbg-left {
-  0% {
-    opacity: 0;
-    transform: rotate(-78deg) scale(0.9);
-  }
-  25% {
-    opacity: 1;
-  }
-  70% {
-    transform: rotate(4deg);
-  }
-  100% {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes hbg-right {
-  0% {
-    opacity: 0;
-    transform: rotate(78deg) scale(0.9);
-  }
-  25% {
-    opacity: 1;
-  }
-  70% {
-    transform: rotate(-4deg);
-  }
-  100% {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes hb-fade {
-  0%,
-  84% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-
-@keyframes hb-book {
-  from {
-    opacity: 0;
-    transform: scale(0.97);
   }
   to {
     opacity: 1;

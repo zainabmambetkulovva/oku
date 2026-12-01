@@ -94,7 +94,9 @@ export function MobileMenu() {
                   </Link>
                 ))}
               </nav>
-              <LanguageSwitcher className="mt-auto pt-6 text-cocoa" />
+              <div className="mt-auto pt-6">
+                <LanguageSwitcher className="text-cocoa" />
+              </div>
             </div>
           </div>,
           document.body,

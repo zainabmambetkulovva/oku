@@ -129,3 +129,32 @@ describe('AssistantService with a Groq key', () => {
     expect(result.text).toBe('Привет!');
   });
 });
+
+describe('AssistantService model fallback', () => {
+  afterEach(() => jest.restoreAllMocks());
+
+  it('ignores a foreign configured model and falls back when a model is unknown', async () => {
+    const fetchMock = jest
+      .spyOn(global, 'fetch')
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ error: { message: 'The model does not exist' } }), {
+          status: 404,
+        }),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ choices: [{ message: { content: 'Готово' } }] }), {
+          status: 200,
+        }),
+      );
+    const result = await service({
+      GROQ_API_KEY: 'gsk_test',
+      ASSISTANT_MODEL: 'claude-haiku-5-5',
+    }).chat({
+      locale: 'ru',
+      messages: [{ role: 'user', content: 'x' }],
+    });
+    expect(result.text).toBe('Готово');
+    const models = fetchMock.mock.calls.map((call) => JSON.parse(String(call[1]?.body)).model);
+    expect(models).toEqual(['llama-3.3-70b-versatile', 'llama-3.1-8b-instant']);
+  });
+});

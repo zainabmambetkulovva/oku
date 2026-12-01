@@ -5,7 +5,7 @@ import { useEffect, useRef } from 'react';
 import { Butterfly, Sparkle } from '../ornaments/decor';
 import { HeroParticles } from './hero-particles';
 import { HeroScene } from './hero-scene';
-import { heroBook, heroBookIntro } from '@/assets/illustrations';
+import { heroBookIntro } from '@/assets/illustrations';
 
 /**
  * Сцена первого экрана: арка с горами, подиум, раскрытая книга-мир, золотые кольца,
@@ -137,59 +137,20 @@ export function HeroStage({ label }: { label: string }) {
 
       {/* Раскрытая книга-мир: при загрузке раскрывается от корешка */}
       <div
-        className="absolute bottom-[12%] left-1/2 w-[84%] -translate-x-1/2 transition-transform duration-300 ease-out"
+        className="absolute bottom-[9%] left-1/2 w-[84%] -translate-x-1/2 transition-transform duration-300 ease-out"
         style={layer(8)}
       >
         <div className="animate-float [animation-duration:7s]">
-          <div className="relative">
-            <Image
-              src={heroBook}
-              alt=""
-              width={1200}
-              height={807}
-              priority
-              sizes="(min-width: 1024px) 50vw, 94vw"
-              className="h-auto w-full animate-[hb-book_0.9s_ease-out_3.4s_both] drop-shadow-[0_24px_30px_rgb(91_56_30/0.35)] motion-reduce:animate-none"
-            />
-            {/* Сначала появляется золотая книга с взлетающими страницами, потом — книга-мир */}
-            <div
-              className="pointer-events-none absolute inset-x-[8%] top-[12%] bottom-[-6%] motion-reduce:hidden"
-              aria-hidden="true"
-              style={{ animation: 'hb-fade 4s linear both' }}
-            >
-              {/* Один рисунок в трёх слоях: основание, левые и правые страницы */}
-              {[
-                {
-                  clip: 'inset(55% 0 0 0)',
-                  animation: 'hbg-base 1.1s cubic-bezier(0.3,0.7,0.2,1) 0.1s both',
-                },
-                {
-                  clip: 'inset(0 50% 45% 0)',
-                  animation: 'hbg-left 2.1s cubic-bezier(0.25,0.8,0.25,1) 0.7s both',
-                },
-                {
-                  clip: 'inset(0 0 45% 50%)',
-                  animation: 'hbg-right 2.1s cubic-bezier(0.25,0.8,0.25,1) 1s both',
-                },
-              ].map((layer) => (
-                <Image
-                  key={layer.clip}
-                  src={heroBookIntro}
-                  alt=""
-                  width={1100}
-                  height={825}
-                  priority
-                  sizes="(min-width: 1024px) 40vw, 80vw"
-                  className="absolute inset-0 size-full object-contain object-bottom"
-                  style={{
-                    clipPath: layer.clip,
-                    animation: layer.animation,
-                    transformOrigin: '50% 72%',
-                  }}
-                />
-              ))}
-            </div>
-          </div>
+          {/* Золотая книга неспешно приближается и остаётся на подиуме */}
+          <Image
+            src={heroBookIntro}
+            alt=""
+            width={1100}
+            height={825}
+            priority
+            sizes="(min-width: 1024px) 50vw, 94vw"
+            className="h-auto w-full animate-[hb-approach_3.2s_cubic-bezier(0.22,0.7,0.2,1)_0.1s_both] drop-shadow-[0_24px_30px_rgb(91_56_30/0.3)] motion-reduce:animate-none"
+          />
         </div>
       </div>
 

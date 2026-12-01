@@ -68,11 +68,19 @@ const MAX_ITEMS = 150;
  * книг и аудиокниг передаётся модели в запросе, а рекомендованные ссылки проверяются
  * по базе. Ключ ANTHROPIC_API_KEY — только в переменных окружения сервера.
  */
+const DEFAULT_MODELS = {
+  groq: ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant', 'openai/gpt-oss-20b'],
+  xai: ['grok-3-mini', 'grok-3'],
+  gemini: ['gemini-2.5-flash', 'gemini-2.0-flash'],
+  anthropic: ['claude-haiku-5-5', 'claude-sonnet-5-5'],
+} as const;
+
 @Injectable()
 export class AssistantService {
   private readonly logger = new Logger(AssistantService.name);
   private readonly key: string | undefined;
   private readonly model: string;
+  private readonly models: string[];
   private readonly provider: 'anthropic' | 'gemini' | 'xai' | 'groq';
   private catalog: { at: number; items: CatalogItem[] } | null = null;
 
@@ -97,14 +105,12 @@ export class AssistantService {
         : this.key?.startsWith('AIza')
           ? 'gemini'
           : 'anthropic';
-    this.model =
-      config.get('ASSISTANT_MODEL', { infer: true }) ||
-      {
-        groq: 'llama-3.3-70b-versatile',
-        xai: 'grok-3-mini',
-        gemini: 'gemini-2.5-flash',
-        anthropic: 'claude-haiku-5-5',
-      }[this.provider];
+    const configured = config.get('ASSISTANT_MODEL', { infer: true })?.trim();
+    const defaults = DEFAULT_MODELS[this.provider];
+    // Модель другого сервиса (например, claude-… при ключе Groq) не подойдёт — пропускаем её
+    const foreign = /^(claude|gemini|grok)/i.test(configured ?? '') && this.provider === 'groq';
+    this.models = [...(configured && !foreign ? [configured] : []), ...defaults];
+    this.model = this.models[0];
   }
 
   get enabled(): boolean {
@@ -167,7 +173,27 @@ export class AssistantService {
   }
 
   /** Ответ модели выбранного провайдера; при отказе — 503 с безопасным кодом причины. */
+  /** Пробует модели по очереди, пока сервис не ответит «модель не найдена». */
   private async complete(
+    system: string,
+    messages: { role: 'user' | 'assistant'; content: string }[],
+  ): Promise<string> {
+    let last: unknown;
+    for (const model of new Set(this.models)) {
+      try {
+        return await this.completeWith(model, system, messages);
+      } catch (error) {
+        last = error;
+        const reason = (error as { response?: { details?: { reason?: string } } }).response?.details
+          ?.reason;
+        if (reason !== 'model') throw error;
+      }
+    }
+    throw last;
+  }
+
+  private async completeWith(
+    model: string,
     system: string,
     messages: { role: 'user' | 'assistant'; content: string }[],
   ): Promise<string> {
@@ -176,7 +202,7 @@ export class AssistantService {
     const xai = this.provider === 'xai' || this.provider === 'groq';
     const response = await fetch(
       gemini
-        ? `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(this.model)}:generateContent`
+        ? `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`
         : xai
           ? this.provider === 'groq'
             ? 'https://api.groq.com/openai/v1/chat/completions'
@@ -205,11 +231,11 @@ export class AssistantService {
               }
             : xai
               ? {
-                  model: this.model,
+                  model,
                   max_tokens: 700,
                   messages: [{ role: 'system', content: system }, ...messages],
                 }
-              : { model: this.model, max_tokens: 600, system, messages },
+              : { model, max_tokens: 600, system, messages },
         ),
         signal: AbortSignal.timeout(25_000),
       },

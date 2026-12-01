@@ -158,3 +158,23 @@ describe('AssistantService model fallback', () => {
     expect(models).toEqual(['llama-3.3-70b-versatile', 'llama-3.1-8b-instant']);
   });
 });
+
+describe('AssistantService output cleanup', () => {
+  afterEach(() => jest.restoreAllMocks());
+
+  it('removes links invented by the model', async () => {
+    jest.spyOn(global, 'fetch').mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          choices: [{ message: { content: 'Откройте https://example.kg/catalog сейчас' } }],
+        }),
+        { status: 200 },
+      ),
+    );
+    const result = await service({ GROQ_API_KEY: 'gsk_test' }).chat({
+      locale: 'ru',
+      messages: [{ role: 'user', content: 'x' }],
+    });
+    expect(result.text).not.toContain('http');
+  });
+});

@@ -81,7 +81,11 @@ describe('AI assistant (e2e)', () => {
       .post('/api/v1/assistant/chat')
       .send({ locale: 'ru', messages: [{ role: 'user', content: 'привет' }] })
       .expect(503);
-    expect(response.body.details).toEqual({ reason: 'invalid_key' });
+    expect(response.body.details).toEqual({
+      reason: 'invalid_key',
+      provider: 'anthropic',
+      status: 401,
+    });
     expect(JSON.stringify(response.body)).not.toContain('x-api-key');
   });
 

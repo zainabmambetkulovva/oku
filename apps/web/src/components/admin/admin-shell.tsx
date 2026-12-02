@@ -5,6 +5,8 @@ import { useEffect, useState } from 'react';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { refreshSession, useAuth } from '@/lib/auth';
 import { LogoBadge } from '../layout/logo';
+import { useQuery } from '@tanstack/react-query';
+import { adminApi } from '@/lib/admin-api';
 import { TwoFactorBanner } from './two-factor-banner';
 import { CloseIcon, MenuIcon } from '../ui/icons';
 
@@ -18,6 +20,11 @@ const NAV = [
     href: '/admin/home',
     key: 'home',
     icon: 'M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10',
+  },
+  {
+    href: '/admin/notifications',
+    key: 'notifications',
+    icon: 'M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8zM10 20a2 2 0 0 0 4 0',
   },
   {
     href: '/admin/orders',
@@ -80,6 +87,25 @@ const NAV = [
     icon: 'M9 4h6l1 2h3v15H5V6h3zM9 11h6M9 15h6',
   },
 ] as const;
+
+/** Число непрочитанных уведомлений рядом с пунктом меню (обновляется раз в 30 секунд). */
+function UnreadBadge() {
+  const unread = useQuery({
+    queryKey: ['admin', 'unread'],
+    queryFn: adminApi.unreadNotifications,
+    refetchInterval: 30_000,
+  });
+  const count = unread.data?.unread ?? 0;
+  if (count === 0) return null;
+  return (
+    <span
+      className="ml-auto grid min-w-5 place-items-center rounded-full bg-[#b4442e] px-1.5 text-[0.65rem] font-bold text-white"
+      data-testid="admin-unread"
+    >
+      {count > 99 ? '99+' : count}
+    </span>
+  );
+}
 
 /**
  * Каркас админки: проверка входа и роли, меню слева (на телефоне — выдвижное),
@@ -151,6 +177,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             <path d={icon} />
           </svg>
           {t(`nav.${key}`)}
+          {key === 'notifications' && <UnreadBadge />}
         </Link>
       ))}
       <div className="mt-auto space-y-3 border-t border-sand/60 pt-4 text-sm">

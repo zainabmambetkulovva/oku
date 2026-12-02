@@ -267,7 +267,7 @@ pnpm dev:api
 3. `oku24-media` → Settings → Public access → **R2.dev subdomain → Allow**. Скопировать адрес вида `https://pub-….r2.dev` — это `MEDIA_PUBLIC_BASE_URL`. `oku24-audio` оставить закрытым.
 4. В обоих бакетах Settings → CORS policy:
    ```json
-   [{ "AllowedOrigins": ["https://oku-24.vercel.app"], "AllowedMethods": ["GET", "PUT", "HEAD"], "AllowedHeaders": ["Content-Type", "Range"], "ExposeHeaders": ["ETag", "Content-Length", "Content-Range"], "MaxAgeSeconds": 3600 }]
+   [{ "AllowedOrigins": ["https://oku-24.vercel.app"], "AllowedMethods": ["GET", "PUT", "HEAD", "POST"], "AllowedHeaders": ["*"], "ExposeHeaders": ["ETag", "Content-Length", "Content-Range"], "MaxAgeSeconds": 3600 }]
    ```
 5. R2 → Manage R2 API Tokens → Create API token: права **Object Read & Write**, только бакеты `oku24-media` и `oku24-audio`. Скопировать Access Key ID, Secret Access Key и адрес `https://<ACCOUNT_ID>.r2.cloudflarestorage.com`.
 6. Vercel → Environment Variables (Production): `S3_ENDPOINT` — адрес из шага 5, `S3_REGION=auto`, `S3_FORCE_PATH_STYLE=true`, `S3_PUBLIC_BUCKET=oku24-media`, `S3_PRIVATE_BUCKET=oku24-audio`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `MEDIA_PUBLIC_BASE_URL` — адрес из шага 3. Redeploy.

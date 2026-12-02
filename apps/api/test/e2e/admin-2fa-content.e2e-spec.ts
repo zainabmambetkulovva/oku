@@ -235,4 +235,40 @@ describe('Admin Telegram 2FA, site content and default categories (e2e)', () => 
     await put({ primaryColor: '' }).expect(200);
     expect((await t.http().get('/api/v1/site-settings')).body.data.primaryColor).toBe('');
   });
+
+  it('notifies admins in the panel and in Telegram about new users', async () => {
+    const admin = await createAdmin(t);
+    await linkTelegram(admin.accessToken);
+    sent = [];
+
+    const email = `newbie-${Date.now()}@test.local`;
+    await t
+      .http()
+      .post('/api/v1/auth/register')
+      .send({ email, password: 'Secret123', firstName: 'Айбек' })
+      .expect(201);
+
+    const list = (
+      await t.http().get('/api/v1/admin/notifications').set(bearer(admin.accessToken)).expect(200)
+    ).body.data;
+    expect(list.unread).toBeGreaterThanOrEqual(1);
+    expect(list.items[0]).toMatchObject({ type: 'user.registered', entityType: 'user' });
+    expect(list.items[0].message).toContain(email);
+    expect(sent.some((message) => message.chat_id === '555' && message.text.includes(email))).toBe(
+      true,
+    );
+
+    await t
+      .http()
+      .post('/api/v1/admin/notifications/read-all')
+      .set(bearer(admin.accessToken))
+      .expect(204);
+    const after = await t
+      .http()
+      .get('/api/v1/admin/notifications/unread-count')
+      .set(bearer(admin.accessToken))
+      .expect(200);
+    expect(after.body.data.unread).toBe(0);
+    await t.http().get('/api/v1/admin/notifications').expect(401);
+  });
 });

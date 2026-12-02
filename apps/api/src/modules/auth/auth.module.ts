@@ -35,6 +35,6 @@ import { JwtStrategy } from './strategies/jwt.strategy';
     RefreshCookieService,
     JwtStrategy,
   ],
-  exports: [PasswordService, SessionsService],
+  exports: [PasswordService, SessionsService, TelegramService],
 })
 export class AuthModule {}

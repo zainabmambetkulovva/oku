@@ -6,6 +6,7 @@ import { GoogleAuthError, GoogleAuthService, safeNextPath } from './google-auth.
 const service = (values: Record<string, unknown>) =>
   new GoogleAuthService(
     {} as PrismaService,
+    { publish: async () => undefined } as never,
     { get: (key: string) => values[key] } as unknown as ConfigService<Env, true>,
   );
 

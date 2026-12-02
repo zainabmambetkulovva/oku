@@ -3,7 +3,13 @@
 import { useTranslations } from 'next-intl';
 import { useEffect, useId, useRef, useState } from 'react';
 import { ApiRequestError } from '@/lib/api';
-import { IMAGE_TYPES, MAX_IMAGE_BYTES, uploadFile, type UploadKind } from '@/lib/admin-api';
+import {
+  IMAGE_TYPES,
+  MAX_IMAGE_BYTES,
+  UploadError,
+  uploadFile,
+  type UploadKind,
+} from '@/lib/admin-api';
 
 interface ImageUploadProps {
   kind: UploadKind;
@@ -54,7 +60,13 @@ export function ImageUpload({
     } catch (caught) {
       setPreview(url);
       setError(
-        caught instanceof ApiRequestError && caught.status === 503 ? t('storage') : t('failed'),
+        caught instanceof ApiRequestError && caught.status === 503
+          ? t('storage')
+          : caught instanceof UploadError && caught.kind === 'network'
+            ? t('cors')
+            : caught instanceof UploadError && (caught.status === 403 || caught.status === 400)
+              ? t('denied')
+              : t('failed'),
       );
     } finally {
       setProgress(null);

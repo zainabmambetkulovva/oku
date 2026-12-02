@@ -794,3 +794,20 @@ model SiteSetting {
 
   @@map("site_settings")
 }
+
+// ─── Уведомления администратору (новый заказ, новый пользователь) ────────────
+
+model AdminNotification {
+  id         String    @id @default(uuid())
+  /// order.created | user.registered
+  type       String    @db.VarChar(30)
+  title      String    @db.VarChar(200)
+  message    String    @db.VarChar(600)
+  entityType String?   @map("entity_type") @db.VarChar(30)
+  entityId   String?   @map("entity_id")
+  readAt     DateTime? @map("read_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+
+  @@index([readAt, createdAt])
+  @@map("admin_notifications")
+}

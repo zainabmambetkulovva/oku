@@ -30,6 +30,8 @@ import { AuthResponse } from './dto/auth-response';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { GoogleAuthError } from './google-auth.service';
+import { DomainEventPublisher } from '../../common/events/domain-event-outbox';
+import { DomainEvents } from '../../common/events/domain-events';
 import { PasswordService } from './password.service';
 import { TwoFactorService } from './two-factor.service';
 import { IssuedSession, SessionsService } from './sessions.service';
@@ -61,6 +63,7 @@ export class AuthService {
     private readonly sessions: SessionsService,
     private readonly mail: MailService,
     private readonly twoFactor: TwoFactorService,
+    private readonly events: DomainEventPublisher,
     config: ConfigService<Env, true>,
   ) {
     this.frontendUrl = config.get('FRONTEND_URL', { infer: true }).replace(/\/+$/, '');
@@ -93,6 +96,9 @@ export class AuthService {
     }
 
     await this.sendVerificationEmail(user.id, user.email, toSiteLocale(user.locale));
+    await this.events.publish([
+      { name: DomainEvents.UserRegistered, payload: { userId: user.id, method: 'email' } },
+    ]);
     return this.issueTokens(user.id);
   }
 

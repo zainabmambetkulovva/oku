@@ -106,6 +106,17 @@ export type UploadKind =
   | 'site-logo'
   | 'site-banner';
 
+export interface AdminNotification {
+  id: string;
+  type: 'order.created' | 'user.registered';
+  title: string;
+  message: string;
+  entityType: string | null;
+  entityId: string | null;
+  readAt: string | null;
+  createdAt: string;
+}
+
 export interface AdminSiteSettings {
   siteName: string;
   logoKey: string;
@@ -394,6 +405,13 @@ export const adminApi = {
     authFetch<AdminStoreReview>(`/admin/store-reviews/${id}`, { method: 'PATCH', ...json(input) }),
   deleteStoreReview: (id: string) =>
     authFetch<void>(`/admin/store-reviews/${id}`, { method: 'DELETE' }),
+  notifications: () =>
+    authFetch<{ items: AdminNotification[]; unread: number }>('/admin/notifications'),
+  unreadNotifications: () => authFetch<{ unread: number }>('/admin/notifications/unread-count'),
+  readNotification: (id: string) =>
+    authFetch<void>(`/admin/notifications/${id}/read`, { method: 'POST', ...json({}) }),
+  readAllNotifications: () =>
+    authFetch<void>('/admin/notifications/read-all', { method: 'POST', ...json({}) }),
   siteSettings: () => authFetch<AdminSiteSettings>('/admin/site-settings'),
   siteImages: () => authFetch<PublicSiteImages>('/site-settings'),
   saveSiteSettings: (settings: Partial<AdminSiteSettings>) =>
@@ -538,6 +556,15 @@ interface PresignedUpload {
  * браузер отправляет файл методом PUT (с прогрессом), возвращается ключ для
  * сохранения в товаре. Работает с AWS S3, Cloudflare R2, Backblaze B2 и др.
  */
+export class UploadError extends Error {
+  constructor(
+    readonly kind: 'network' | 'http',
+    readonly status: number,
+  ) {
+    super(`Upload failed (${kind} ${status})`);
+  }
+}
+
 export async function uploadFile(
   kind: UploadKind,
   file: File,
@@ -559,8 +586,9 @@ export async function uploadFile(
     request.onload = () =>
       request.status >= 200 && request.status < 300
         ? resolve()
-        : reject(new Error(`Upload failed with status ${request.status}`));
-    request.onerror = () => reject(new Error('Upload failed'));
+        : reject(new UploadError('http', request.status));
+    // status 0: браузер не смог отправить файл (чаще всего у бакета не настроен CORS)
+    request.onerror = () => reject(new UploadError('network', 0));
     request.send(file);
   });
   onProgress?.(100);

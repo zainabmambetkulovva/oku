@@ -1,3 +1,5 @@
+import { DomainEventPublisher } from '../../common/events/domain-event-outbox';
+import { DomainEvents } from '../../common/events/domain-events';
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -74,6 +76,7 @@ export class GoogleAuthService {
 
   constructor(
     private readonly prisma: PrismaService,
+    private readonly events: DomainEventPublisher,
     config: ConfigService<Env, true>,
   ) {
     this.clientId = config.get('GOOGLE_CLIENT_ID', { infer: true });
@@ -219,6 +222,9 @@ export class GoogleAuthService {
       throw error;
     }
     this.logger.log(`New user ${user.id} registered with Google`);
+    await this.events.publish([
+      { name: DomainEvents.UserRegistered, payload: { userId: user.id, method: 'google' } },
+    ]);
     return user;
   }
 }

@@ -197,7 +197,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </button>
           <span className="font-display text-lg text-cocoa">{t('title')}</span>
         </div>
-        <main className="mx-auto w-full max-w-6xl p-4 sm:p-8">
+        <main className="mx-auto w-full max-w-6xl p-4 pb-24 sm:p-8 sm:pb-28">
           {pathname !== '/admin' && (
             <button
               type="button"

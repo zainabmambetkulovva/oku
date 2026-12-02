@@ -93,40 +93,42 @@ function CategoryForm({
             kind="category-image"
             label={t('image')}
             url={category?.imageUrl ?? null}
-            aspect="aspect-[4/3]"
+            aspect="aspect-[16/7]"
             onChange={field.onChange}
           />
         )}
       />
-      <Field label={t('name')} error={formState.errors.name ? tb('required') : undefined}>
-        <input
-          {...register('name')}
-          aria-invalid={Boolean(formState.errors.name)}
-          className={inputClass}
-        />
-      </Field>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label={t('name')} error={formState.errors.name ? tb('required') : undefined}>
+          <input
+            {...register('name')}
+            aria-invalid={Boolean(formState.errors.name)}
+            className={inputClass}
+          />
+        </Field>
+        <Field label={t('parent')}>
+          <Controller
+            control={control}
+            name="parentId"
+            render={({ field }) => (
+              <Select
+                className="mt-1.5"
+                ariaLabel={t('parent')}
+                value={field.value ?? ''}
+                onChange={field.onChange}
+                options={[
+                  { value: '', label: t('none') },
+                  ...categories
+                    .filter((item) => item.id !== category?.id)
+                    .map((item) => ({ value: item.id, label: item.name })),
+                ]}
+              />
+            )}
+          />
+        </Field>
+      </div>
       <Field label={t('description')}>
-        <textarea {...register('description')} rows={3} className={inputClass} />
-      </Field>
-      <Field label={t('parent')}>
-        <Controller
-          control={control}
-          name="parentId"
-          render={({ field }) => (
-            <Select
-              className="mt-1.5"
-              ariaLabel={t('parent')}
-              value={field.value ?? ''}
-              onChange={field.onChange}
-              options={[
-                { value: '', label: t('none') },
-                ...categories
-                  .filter((item) => item.id !== category?.id)
-                  .map((item) => ({ value: item.id, label: item.name })),
-              ]}
-            />
-          )}
-        />
+        <textarea {...register('description')} rows={2} className={inputClass} />
       </Field>
       <div className="flex items-end gap-4">
         <Field label={t('sortOrder')} className="w-28">
@@ -185,7 +187,7 @@ export default function CategoriesPage() {
           <Notice tone={notice.tone}>{notice.text}</Notice>
         </div>
       )}
-      <div className="grid items-start gap-6 lg:grid-cols-[1fr_22rem]">
+      <div className="grid items-start gap-6 lg:grid-cols-[1fr_32rem]">
         {categories.isError ? (
           <p className="card p-8 text-center text-sm text-muted">{tc('error')}</p>
         ) : !categories.data ? (
@@ -195,7 +197,7 @@ export default function CategoriesPage() {
         ) : list.length === 0 ? (
           <p className="card p-10 text-center text-sm text-muted">{t('empty')}</p>
         ) : (
-          <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <ul className="grid gap-4 sm:grid-cols-2">
             {list.map((category) => (
               <li key={category.id} className="card lift overflow-hidden">
                 <div className="grid aspect-[4/3] place-items-center bg-gradient-to-b from-[#fcefe2] to-[#ebcfb4]">

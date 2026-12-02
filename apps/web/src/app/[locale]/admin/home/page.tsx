@@ -91,56 +91,66 @@ export default function AdminHomePage() {
         <p className="text-sm text-ink/60">{tc('loading')}</p>
       ) : (
         <div className="space-y-8">
-          {EDITABLE_GROUPS.map((group) => (
-            <section key={group.id} className="card space-y-5 p-5">
-              <h2 className="text-lg font-semibold text-cocoa">{t(`groups.${group.id}`)}</h2>
-              {group.keys.map((key) => (
-                <div key={key} className="grid gap-3 md:grid-cols-2">
-                  {(['ru', 'ky'] as const).map((code) => {
-                    const placeholder = readPath(defaults.data![code], key);
-                    const long = placeholder.length > 70;
-                    const common = {
-                      value: draft[key]?.[code] ?? '',
-                      placeholder,
-                      maxLength: 600,
-                      onChange: (
-                        event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-                      ) =>
-                        setDraft((current) => ({
-                          ...current,
-                          [key]: { ...current[key], [code]: event.target.value },
-                        })),
-                      className: `${inputClass} ${long ? 'rounded-2xl' : ''}`,
-                    };
-                    return (
-                      <label key={code} className="block text-sm font-medium text-ink/85">
-                        <span className="flex items-center justify-between gap-2">
-                          <span>
-                            {t(`fields.${key.replaceAll('.', '_')}`)} ·{' '}
-                            {code === 'ru' ? 'RU' : 'KG'}
+          {EDITABLE_GROUPS.map((group, groupIndex) => (
+            <details key={group.id} open={groupIndex === 0} className="card group p-5">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-lg font-semibold text-cocoa">
+                {t(`groups.${group.id}`)}
+                <span
+                  className="text-xl transition-transform group-open:rotate-45"
+                  aria-hidden="true"
+                >
+                  +
+                </span>
+              </summary>
+              <div className="mt-5 space-y-5">
+                {group.keys.map((key) => (
+                  <div key={key} className="grid gap-3 md:grid-cols-2">
+                    {(['ru', 'ky'] as const).map((code) => {
+                      const placeholder = readPath(defaults.data![code], key);
+                      const long = placeholder.length > 70;
+                      const common = {
+                        value: draft[key]?.[code] ?? '',
+                        placeholder,
+                        maxLength: 600,
+                        onChange: (
+                          event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+                        ) =>
+                          setDraft((current) => ({
+                            ...current,
+                            [key]: { ...current[key], [code]: event.target.value },
+                          })),
+                        className: `${inputClass} ${long ? 'rounded-2xl' : ''}`,
+                      };
+                      return (
+                        <label key={code} className="block text-sm font-medium text-ink/85">
+                          <span className="flex items-center justify-between gap-2">
+                            <span>
+                              {t(`fields.${key.replaceAll('.', '_')}`)} ·{' '}
+                              {code === 'ru' ? 'RU' : 'KG'}
+                            </span>
+                            {draft[key]?.[code] && (
+                              <button
+                                type="button"
+                                className="text-xs font-semibold text-cocoa underline"
+                                onClick={() =>
+                                  setDraft((current) => ({
+                                    ...current,
+                                    [key]: { ...current[key], [code]: '' },
+                                  }))
+                                }
+                              >
+                                {t('reset')}
+                              </button>
+                            )}
                           </span>
-                          {draft[key]?.[code] && (
-                            <button
-                              type="button"
-                              className="text-xs font-semibold text-cocoa underline"
-                              onClick={() =>
-                                setDraft((current) => ({
-                                  ...current,
-                                  [key]: { ...current[key], [code]: '' },
-                                }))
-                              }
-                            >
-                              {t('reset')}
-                            </button>
-                          )}
-                        </span>
-                        {long ? <textarea rows={3} {...common} /> : <input {...common} />}
-                      </label>
-                    );
-                  })}
-                </div>
-              ))}
-            </section>
+                          {long ? <textarea rows={3} {...common} /> : <input {...common} />}
+                        </label>
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
+            </details>
           ))}
         </div>
       )}

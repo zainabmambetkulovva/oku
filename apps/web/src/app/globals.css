@@ -356,6 +356,18 @@
   }
 }
 
+/* Искры за курсором */
+@keyframes cursor-spark {
+  from {
+    opacity: 0.9;
+    transform: translate(0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--dx, 0), var(--dy, 12px)) scale(0.3);
+  }
+}
+
 /* Праздничные эффекты: снег и мерцающие звёзды */
 @keyframes snow-fall {
   from {
@@ -430,8 +442,12 @@
 
 @layer base {
   html {
+    scrollbar-width: none;
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
+  }
+  html::-webkit-scrollbar {
+    display: none;
   }
   body {
     @apply bg-milk text-ink font-sans antialiased;

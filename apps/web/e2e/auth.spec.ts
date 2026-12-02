@@ -30,8 +30,9 @@ test.describe('registration', () => {
       await page.getByRole('alertdialog').getByRole('button', { name: 'Выйти' }).click();
       await expect(page.getByTestId('account-link')).toBeVisible();
     } else {
-      await page.getByRole('button', { name: 'Меню' }).click();
-      await page.getByRole('button', { name: /Выйти/ }).click();
+      // На телефоне «Выйти» — в личном кабинете (в меню его нет)
+      await page.goto('/ru/account');
+      await page.getByRole('button', { name: 'Выйти' }).first().click();
       await page.getByRole('alertdialog').getByRole('button', { name: 'Выйти' }).click();
       await page.getByRole('button', { name: 'Меню' }).click();
       await expect(page.getByRole('dialog').getByRole('link', { name: 'Кабинет' })).toBeVisible();

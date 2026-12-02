@@ -8,6 +8,8 @@ export const UPLOAD_KINDS = {
   'book-image': { visibility: 'public', prefix: 'books/images', category: 'image' },
   'audiobook-cover': { visibility: 'public', prefix: 'audiobooks/covers', category: 'image' },
   'category-image': { visibility: 'public', prefix: 'categories', category: 'image' },
+  'site-logo': { visibility: 'public', prefix: 'site/logo', category: 'image' },
+  'site-banner': { visibility: 'public', prefix: 'site/banner', category: 'image' },
   'audio-chapter': { visibility: 'private', prefix: 'audiobooks/chapters', category: 'audio' },
 } as const;
 

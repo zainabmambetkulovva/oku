@@ -3,6 +3,8 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { CategoriesSection } from '@/components/home/categories-section';
 import { CommunitySection, StoreReviewsSection } from '@/components/home/community-sections';
 import { FeaturedShelfSection } from '@/components/home/featured-shelf-section';
+import { HolidayBanner } from '@/components/home/holiday-banner';
+import { activeSeason, loadSiteSettings } from '@/lib/site-settings';
 import { InstallCard } from '@/components/layout/install-card';
 import { Hero } from '@/components/home/hero';
 import { AboutSection, StripSection } from '@/components/home/info-sections';
@@ -45,6 +47,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   setRequestLocale(locale);
   const ts = await getTranslations('sections');
+  const siteSettings = await loadSiteSettings();
 
   const [categories, popular, fresh, audiobooks, storeReviews, quote] = await Promise.all([
     safely(() => apiFetch<CategoryNode[]>('/categories'), [], 'categories'),
@@ -74,6 +77,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   return (
     <>
       <Hero />
+      <HolidayBanner
+        season={activeSeason(siteSettings.theme)}
+        imageUrl={siteSettings.holidayImageUrl}
+      />
       <InstallCard />
       {/* Новые поступления (книги для взрослых); пока обложек нет — блок не показывается */}
       <FeaturedShelfSection

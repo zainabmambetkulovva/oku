@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Field, inputClass, Notice, PageHeader } from '@/components/admin/ui';
 import { Button } from '@/components/ui/button';
+import { DatePicker } from '@/components/ui/date-picker';
 import { confirmDialog } from '@/components/ui/confirm-dialog';
 import { adminApi, type AdminStoreReview, type StoreReviewInput } from '@/lib/admin-api';
 import { formatDate } from '@/lib/dates';
@@ -78,11 +79,11 @@ function ReviewForm({
           />
         </Field>
         <Field label={t('date')}>
-          <input
-            type="date"
+          <DatePicker
             value={form.reviewedAt}
-            onChange={(event) => setForm({ ...form, reviewedAt: event.target.value })}
-            className={inputClass}
+            onChange={(next) => setForm({ ...form, reviewedAt: next })}
+            ariaLabel={t('date')}
+            className="mt-1.5"
           />
         </Field>
       </div>

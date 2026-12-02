@@ -1,5 +1,6 @@
 'use client';
 
+import { DatePicker } from '@/components/ui/date-picker';
 import { Select } from '@/components/ui/select';
 
 import { useQuery } from '@tanstack/react-query';
@@ -74,7 +75,7 @@ export default function AdminOrdersPage() {
           }}
           placeholder={t('search')}
           aria-label={t('search')}
-          className={`${inputClass} mt-0 lg:col-span-2`}
+          className={`${inputClass} mt-0! lg:col-span-2`}
         />
         <Select
           value={filters.status}
@@ -109,20 +110,20 @@ export default function AdminOrdersPage() {
         />
         <label className="text-xs text-muted">
           {tf('from')}
-          <input
-            type="date"
+          <DatePicker
             value={filters.from}
-            onChange={(e) => set({ from: e.target.value })}
-            className={inputClass}
+            onChange={(next) => set({ from: next })}
+            ariaLabel={tf('from')}
+            className="mt-1.5"
           />
         </label>
         <label className="text-xs text-muted">
           {tf('to')}
-          <input
-            type="date"
+          <DatePicker
             value={filters.to}
-            onChange={(e) => set({ to: e.target.value })}
-            className={inputClass}
+            onChange={(next) => set({ to: next })}
+            ariaLabel={tf('to')}
+            className="mt-1.5"
           />
         </label>
         <label className="flex items-center gap-2 py-2.5 text-sm">

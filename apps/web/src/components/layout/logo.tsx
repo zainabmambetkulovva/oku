@@ -1,3 +1,7 @@
+'use client';
+
+import { useBrand } from './brand';
+
 interface LogoProps {
   className?: string;
   /** Цвет линий; по умолчанию — текущий цвет текста */
@@ -8,7 +12,9 @@ interface LogoProps {
  * Логотип OKU24 — тонкие скруглённые линии, как в фирменном знаке.
  * Нарисован в SVG, чтобы был чётким на любом экране и в любом цвете.
  */
-export function Logo({ className, title = 'OKU24' }: LogoProps) {
+export function Logo({ className, title }: LogoProps) {
+  const brand = useBrand();
+  title = title ?? (brand.siteName || 'OKU24');
   return (
     <svg
       viewBox="0 0 112 30"
@@ -33,6 +39,11 @@ export function Logo({ className, title = 'OKU24' }: LogoProps) {
 
 /** Знак для иконки сайта: логотип на фирменном фиолетовом круге. */
 export function LogoBadge({ className }: { className?: string }) {
+  const { logoUrl } = useBrand();
+  if (logoUrl) {
+    // Свой логотип из настроек админки
+    return <img src={logoUrl} alt="" className={`${className ?? ''} rounded-full object-cover`} />;
+  }
   return (
     <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
       <circle cx="32" cy="32" r="32" fill="#2d0a4b" />

@@ -98,7 +98,27 @@ export interface SalesSeries {
 }
 
 export type UploadKind =
-  'book-cover' | 'book-image' | 'category-image' | 'audiobook-cover' | 'audio-chapter';
+  | 'book-cover'
+  | 'book-image'
+  | 'category-image'
+  | 'audiobook-cover'
+  | 'audio-chapter'
+  | 'site-logo'
+  | 'site-banner';
+
+export interface AdminSiteSettings {
+  siteName: string;
+  logoKey: string;
+  primaryColor: string;
+  backgroundColor: string;
+  theme: 'auto' | 'off' | 'newyear' | 'ramadan';
+  holidayImageKey: string;
+}
+
+export interface PublicSiteImages {
+  logoUrl: string | null;
+  holidayImageUrl: string | null;
+}
 
 const json = (body: unknown) => ({ body: JSON.stringify(body) });
 
@@ -374,6 +394,10 @@ export const adminApi = {
     authFetch<AdminStoreReview>(`/admin/store-reviews/${id}`, { method: 'PATCH', ...json(input) }),
   deleteStoreReview: (id: string) =>
     authFetch<void>(`/admin/store-reviews/${id}`, { method: 'DELETE' }),
+  siteSettings: () => authFetch<AdminSiteSettings>('/admin/site-settings'),
+  siteImages: () => authFetch<PublicSiteImages>('/site-settings'),
+  saveSiteSettings: (settings: Partial<AdminSiteSettings>) =>
+    authFetch<AdminSiteSettings>('/admin/site-settings', { method: 'PUT', ...json({ settings }) }),
   siteContent: () => authFetch<ContentOverrides>('/admin/site-content'),
   saveSiteContent: (entries: Record<string, { ru: string; ky: string }>) =>
     authFetch<ContentOverrides>('/admin/site-content', { method: 'PUT', ...json({ entries }) }),

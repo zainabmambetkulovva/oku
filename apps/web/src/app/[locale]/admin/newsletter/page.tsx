@@ -55,7 +55,7 @@ export default function AdminNewsletterPage() {
           }}
           placeholder={t('search')}
           aria-label={t('search')}
-          className={`${inputClass} mt-0 sm:max-w-sm`}
+          className={`${inputClass} mt-0! sm:max-w-sm`}
         />
         <Select
           value={status}

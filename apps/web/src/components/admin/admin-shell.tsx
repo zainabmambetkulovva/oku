@@ -3,8 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
-import { logout, refreshSession, useAuth } from '@/lib/auth';
-import { LanguageSwitcher } from '../layout/language-switcher';
+import { refreshSession, useAuth } from '@/lib/auth';
 import { LogoBadge } from '../layout/logo';
 import { TwoFactorBanner } from './two-factor-banner';
 import { CloseIcon, MenuIcon } from '../ui/icons';
@@ -71,9 +70,9 @@ const NAV = [
     icon: 'M3 6h18v12H3zM3 6l9 7 9-7',
   },
   {
-    href: '/admin/security',
-    key: 'security',
-    icon: 'M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6zM9 12l2 2 4-4',
+    href: '/admin/settings',
+    key: 'settings',
+    icon: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',
   },
   {
     href: '/admin/audit',
@@ -158,20 +157,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         <p className="truncate px-2 text-xs text-muted" title={user.email}>
           {user.email}
         </p>
-        <LanguageSwitcher className="px-2 text-cocoa" />
         <Link href="/" className="block rounded-2xl px-3 py-2 text-ink/80 hover:bg-white/60">
           {t('nav.toSite')}
         </Link>
-        <button
-          type="button"
-          onClick={async () => {
-            await logout();
-            router.replace('/login');
-          }}
-          className="w-full rounded-2xl px-3 py-2 text-left text-[#8a3524] hover:bg-white/60"
-        >
-          {t('nav.logout')}
-        </button>
       </div>
     </nav>
   );

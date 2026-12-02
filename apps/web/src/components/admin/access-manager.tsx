@@ -1,5 +1,7 @@
 'use client';
 
+import { DatePicker } from '@/components/ui/date-picker';
+
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -75,11 +77,11 @@ export function AccessManager({ audiobookId }: { audiobookId: string }) {
         </label>
         <label className="text-sm font-medium text-ink/85">
           {t('grantUntil')}
-          <input
-            type="date"
+          <DatePicker
             value={until}
-            onChange={(e) => setUntil(e.target.value)}
-            className={inputClass}
+            onChange={setUntil}
+            ariaLabel={t('grantUntil')}
+            className="mt-1.5"
           />
         </label>
         <Button type="submit" disabled={grant.isPending}>

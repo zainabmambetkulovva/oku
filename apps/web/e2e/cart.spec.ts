@@ -170,9 +170,11 @@ test.describe('account', () => {
       // Подтверждение выхода
       await page.getByRole('alertdialog').getByRole('button', { name: 'Выйти' }).click();
     } else {
-      await page.getByRole('button', { name: 'Меню' }).click();
-      await page.getByRole('button', { name: /Выйти/ }).click();
+      await page.goto('/ru/account');
+      await page.getByRole('button', { name: 'Выйти' }).first().click();
       await page.getByRole('alertdialog').getByRole('button', { name: 'Выйти' }).click();
+      await expect(page.getByRole('alertdialog')).toBeHidden();
+      await page.goto('/ru/cart');
     }
     await expect(page.getByTestId('cart-empty')).toBeVisible();
     await signIn(page, account);

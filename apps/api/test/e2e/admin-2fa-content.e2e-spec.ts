@@ -210,4 +210,29 @@ describe('Admin Telegram 2FA, site content and default categories (e2e)', () => 
       .expect(204);
     expect((await t.http().get('/api/v1/store-reviews')).body.data).toEqual([]);
   });
+
+  it('stores site appearance settings and validates them', async () => {
+    const admin = await createAdmin(t);
+    const put = (settings: object) =>
+      t.http().put('/api/v1/admin/site-settings').set(bearer(admin.accessToken)).send({ settings });
+
+    await put({ primaryColor: 'red' }).expect(400);
+    await put({ theme: 'halloween' }).expect(400);
+    await put({ nope: 'x' }).expect(400);
+    await t.http().put('/api/v1/admin/site-settings').send({ settings: {} }).expect(401);
+
+    await put({ siteName: 'Мой магазин', primaryColor: '#1f4d3a', theme: 'newyear' }).expect(200);
+    const publicSettings = (await t.http().get('/api/v1/site-settings').expect(200)).body.data;
+    expect(publicSettings).toMatchObject({
+      siteName: 'Мой магазин',
+      primaryColor: '#1f4d3a',
+      backgroundColor: '',
+      theme: 'newyear',
+      logoUrl: null,
+    });
+
+    // Пустое значение возвращает настройку по умолчанию
+    await put({ primaryColor: '' }).expect(200);
+    expect((await t.http().get('/api/v1/site-settings')).body.data.primaryColor).toBe('');
+  });
 });

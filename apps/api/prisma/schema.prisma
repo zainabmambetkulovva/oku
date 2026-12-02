@@ -784,3 +784,13 @@ model StoreReview {
   @@index([isActive, reviewedAt])
   @@map("store_reviews")
 }
+
+// ─── Настройки сайта (название, логотип, цвета, праздничное оформление) ──────
+
+model SiteSetting {
+  key       String   @id
+  value     String   @db.VarChar(300)
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("site_settings")
+}

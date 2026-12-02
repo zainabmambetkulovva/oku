@@ -14,7 +14,7 @@ export function TwoFactorBanner() {
     queryFn: adminApi.telegramStatus,
     staleTime: 60_000,
   });
-  if (!status.data?.configured || status.data.linked || pathname.startsWith('/admin/security')) {
+  if (!status.data?.configured || status.data.linked || pathname.startsWith('/admin/settings')) {
     return null;
   }
   return (
@@ -24,7 +24,7 @@ export function TwoFactorBanner() {
     >
       <span>{t('banner')}</span>
       <Link
-        href="/admin/security"
+        href="/admin/settings"
         className="rounded-full bg-cocoa px-4 py-1.5 font-semibold text-milk hover:bg-cocoa-500"
       >
         {t('connect')}

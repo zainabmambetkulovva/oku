@@ -301,18 +301,83 @@
   }
 }
 
-/* Книга неспешно приближается: из глубины сцены вперёд, с плавным появлением */
-@keyframes hb-approach {
+/* Книга-мир раскрывается: обложки расходятся от корешка, страницы раскладываются,
+   а горы, юрта и конь поднимаются из книги */
+@keyframes cover-left {
+  from {
+    transform: perspective(1200px) rotateY(0deg);
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    transform: perspective(1200px) rotateY(-165deg);
+    opacity: 0;
+  }
+}
+
+@keyframes cover-right {
+  from {
+    transform: perspective(1200px) rotateY(0deg);
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    transform: perspective(1200px) rotateY(165deg);
+    opacity: 0;
+  }
+}
+
+@keyframes hbw-base {
   from {
     opacity: 0;
-    transform: translateY(8%) scale(0.62);
+    transform: scaleX(0.6);
   }
-  35% {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes hbw-scene {
+  from {
+    opacity: 0;
+    transform: translateY(16%) scale(0.86, 0.15);
+  }
+  40% {
     opacity: 1;
   }
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* Праздничные эффекты: снег и мерцающие звёзды */
+@keyframes snow-fall {
+  from {
+    transform: translate3d(0, -5vh, 0);
+  }
+  50% {
+    transform: translate3d(var(--drift, 10px), 50vh, 0);
+  }
+  to {
+    transform: translate3d(calc(var(--drift, 10px) * -1), 108vh, 0);
+  }
+}
+
+@keyframes star-twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.15);
   }
 }
 

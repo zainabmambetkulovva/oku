@@ -25,7 +25,7 @@ describe('Application (e2e)', () => {
           googleLogin: expect.any(Boolean),
           adminTelegram2fa: expect.any(Boolean),
           aiAssistant: expect.any(Boolean),
-        fileStorage: expect.any(Boolean),
+          fileStorage: expect.any(Boolean),
         },
       },
     });

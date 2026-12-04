@@ -63,7 +63,7 @@ export function ImageUpload({
         caught instanceof ApiRequestError && caught.status === 503
           ? t('storage')
           : caught instanceof UploadError && caught.kind === 'network'
-            ? t('cors')
+            ? `${t('cors')} ${t('corsDetails', { origin: window.location.origin, host: caught.host })}`
             : caught instanceof UploadError && (caught.status === 403 || caught.status === 400)
               ? t('denied')
               : t('failed'),

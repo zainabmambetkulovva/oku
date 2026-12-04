@@ -556,10 +556,20 @@ interface PresignedUpload {
  * браузер отправляет файл методом PUT (с прогрессом), возвращается ключ для
  * сохранения в товаре. Работает с AWS S3, Cloudflare R2, Backblaze B2 и др.
  */
+function hostOf(url: string): string {
+  try {
+    return new URL(url).host;
+  } catch {
+    return '';
+  }
+}
+
 export class UploadError extends Error {
   constructor(
     readonly kind: 'network' | 'http',
     readonly status: number,
+    /** Адрес хранилища, куда отправляли файл (без пути и подписи) */
+    readonly host = '',
   ) {
     super(`Upload failed (${kind} ${status})`);
   }
@@ -586,9 +596,9 @@ export async function uploadFile(
     request.onload = () =>
       request.status >= 200 && request.status < 300
         ? resolve()
-        : reject(new UploadError('http', request.status));
+        : reject(new UploadError('http', request.status, hostOf(upload.url)));
     // status 0: браузер не смог отправить файл (чаще всего у бакета не настроен CORS)
-    request.onerror = () => reject(new UploadError('network', 0));
+    request.onerror = () => reject(new UploadError('network', 0, hostOf(upload.url)));
     request.send(file);
   });
   onProgress?.(100);

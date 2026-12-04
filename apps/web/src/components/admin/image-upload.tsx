@@ -7,6 +7,7 @@ import {
   IMAGE_TYPES,
   MAX_IMAGE_BYTES,
   UploadError,
+  adminApi,
   uploadFile,
   type UploadKind,
 } from '@/lib/admin-api';
@@ -59,11 +60,29 @@ export function ImageUpload({
       onChange(key);
     } catch (caught) {
       setPreview(url);
+      let diagnosis = '';
+      if (caught instanceof UploadError && caught.kind === 'network') {
+        // Браузер видит лишь «сеть недоступна»; сервер спросит хранилище сам и узнает причину
+        try {
+          const result = await adminApi.diagnoseStorage();
+          const code = result.code ?? '';
+          diagnosis = result.ok
+            ? t('diag.ok')
+            : t.has(`diag.codes.${code}`)
+              ? t(`diag.codes.${code}`)
+              : t('diag.other', { status: result.status, code });
+        } catch {
+          diagnosis = '';
+        }
+      }
       setError(
         caught instanceof ApiRequestError && caught.status === 503
           ? t('storage')
           : caught instanceof UploadError && caught.kind === 'network'
-            ? `${t('cors')} ${t('corsDetails', { origin: window.location.origin, host: caught.host })}`
+            ? [
+                diagnosis || t('cors'),
+                t('corsDetails', { origin: window.location.origin, host: caught.host }),
+              ].join(' ')
             : caught instanceof UploadError && (caught.status === 403 || caught.status === 400)
               ? t('denied')
               : t('failed'),

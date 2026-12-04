@@ -405,6 +405,11 @@ export const adminApi = {
     authFetch<AdminStoreReview>(`/admin/store-reviews/${id}`, { method: 'PATCH', ...json(input) }),
   deleteStoreReview: (id: string) =>
     authFetch<void>(`/admin/store-reviews/${id}`, { method: 'DELETE' }),
+  diagnoseStorage: () =>
+    authFetch<{ ok: boolean; status: number; code: string | null }>('/admin/uploads/diagnose', {
+      method: 'POST',
+      ...json({}),
+    }),
   notifications: () =>
     authFetch<{ items: AdminNotification[]; unread: number }>('/admin/notifications'),
   unreadNotifications: () => authFetch<{ unread: number }>('/admin/notifications/unread-count'),

@@ -271,4 +271,20 @@ describe('Admin Telegram 2FA, site content and default categories (e2e)', () => 
     expect(after.body.data.unread).toBe(0);
     await t.http().get('/api/v1/admin/notifications').expect(401);
   });
+
+  it('reports the real storage answer from the server-side diagnose check', async () => {
+    const admin = await createAdmin(t);
+    await t.http().post('/api/v1/admin/uploads/diagnose').expect(401);
+    const result = await t
+      .http()
+      .post('/api/v1/admin/uploads/diagnose')
+      .set(bearer(admin.accessToken))
+      .expect(200);
+    // Тестовое хранилище отвечает произвольно; важно, что причина возвращается в понятном виде
+    expect(result.body.data).toEqual({
+      ok: expect.any(Boolean),
+      status: expect.any(Number),
+      code: result.body.data.code === null ? null : expect.any(String),
+    });
+  });
 });

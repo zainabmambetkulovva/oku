@@ -1,4 +1,4 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { IsIn, IsInt, IsString, Max, Min } from 'class-validator';
 import { Roles } from '../../common/decorators/roles.decorator';
@@ -33,6 +33,13 @@ export class CreateUploadDto {
 @Controller('admin/uploads')
 export class UploadsController {
   constructor(private readonly storage: StorageService) {}
+
+  /** Пробная запись в хранилище с сервера: показывает настоящую причину отказа. */
+  @Post('diagnose')
+  @HttpCode(HttpStatus.OK)
+  diagnose() {
+    return this.storage.diagnose();
+  }
 
   @Post()
   create(@Body() dto: CreateUploadDto) {

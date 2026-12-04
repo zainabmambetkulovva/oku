@@ -155,6 +155,28 @@ export class StorageService implements OnModuleInit {
   }
 
   /**
+   * Проверка хранилища с сервера: пробует так же, как браузер, записать файл в 1 байт.
+   * Для браузера ответ ошибки выглядит как «сеть недоступна» (у ответа нет CORS-заголовков),
+   * а здесь виден настоящий код: AccessDenied, SignatureDoesNotMatch, NoSuchBucket и т.п.
+   */
+  async diagnose(): Promise<{ ok: boolean; status: number; code: string | null }> {
+    const upload = await this.createUpload('site-logo', 'image/png', 1);
+    try {
+      const response = await fetch(upload.url, {
+        method: 'PUT',
+        headers: upload.headers,
+        body: new Uint8Array([0]),
+        signal: AbortSignal.timeout(15_000),
+      });
+      const text = response.ok ? '' : await response.text().catch(() => '');
+      const code = /<Code>([^<]+)<\/Code>/.exec(text)?.[1] ?? null;
+      return { ok: response.ok, status: response.status, code };
+    } catch {
+      return { ok: false, status: 0, code: 'Unreachable' };
+    }
+  }
+
+  /**
    * Проверяет, что файл с этим ключом загружен через createUpload для нужного вида
    * и подходит по типу и размеру. Вызывается перед сохранением ключа в товаре.
    */

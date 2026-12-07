@@ -289,6 +289,7 @@ describe('FinikPaymentProvider request variants', () => {
     const fetchMock = jest
       .spyOn(global, 'fetch')
       .mockResolvedValue(new Response('denied', { status: 403 }));
+    fetchMock.mockClear();
     await expect(
       new FinikPaymentProvider(config()).createPayment(paymentInput),
     ).rejects.toBeInstanceOf(BadGatewayException);

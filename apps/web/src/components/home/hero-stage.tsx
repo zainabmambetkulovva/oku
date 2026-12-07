@@ -141,45 +141,16 @@ export function HeroStage({ label }: { label: string }) {
         style={layer(8)}
       >
         <div className="animate-float [animation-duration:7s]">
-          <div className="relative">
-            {/* Один рисунок в двух слоях: основание книги и сцена, которая поднимается из страниц */}
-            <Image
-              src={heroBook}
-              alt=""
-              width={1200}
-              height={807}
-              priority
-              sizes="(min-width: 1024px) 50vw, 94vw"
-              className="h-auto w-full"
-              style={{
-                clipPath: 'inset(57% 0 0 0)',
-                animation: 'hbw-base 1.5s cubic-bezier(0.3,0.7,0.2,1) 0.3s both',
-                transformOrigin: '50% 100%',
-              }}
-            />
-            <Image
-              src={heroBook}
-              alt=""
-              width={1200}
-              height={807}
-              priority
-              sizes="(min-width: 1024px) 50vw, 94vw"
-              className="absolute inset-0 h-auto w-full"
-              style={{
-                clipPath: 'inset(0 0 43% 0)',
-                animation: 'hbw-scene 2.4s cubic-bezier(0.2,0.7,0.2,1) 1.3s both',
-                transformOrigin: '50% 57%',
-              }}
-            />
-            {/* Кожаные обложки расходятся в стороны и исчезают */}
-            <div
-              className="pointer-events-none absolute inset-x-[3%] top-[48%] bottom-[2%] motion-reduce:hidden"
-              aria-hidden="true"
-            >
-              <span className="absolute inset-y-0 left-0 w-1/2 origin-right animate-[cover-left_1.8s_cubic-bezier(0.5,0,0.2,1)_0.2s_both] rounded-l-xl bg-gradient-to-br from-[#6b4429] to-[#3a2416] shadow-xl ring-1 ring-[#c49a5e]/60" />
-              <span className="absolute inset-y-0 right-0 w-1/2 origin-left animate-[cover-right_1.8s_cubic-bezier(0.5,0,0.2,1)_0.2s_both] rounded-r-xl bg-gradient-to-bl from-[#6b4429] to-[#3a2416] shadow-xl ring-1 ring-[#c49a5e]/60" />
-            </div>
-          </div>
+          {/* Книга плавно «вырастает» из подиума снизу вверх, поднимаясь и проявляясь */}
+          <Image
+            src={heroBook}
+            alt=""
+            width={1200}
+            height={807}
+            priority
+            sizes="(min-width: 1024px) 50vw, 94vw"
+            className="hero-book-emerge h-auto w-full"
+          />
         </div>
       </div>
 

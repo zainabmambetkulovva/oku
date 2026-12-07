@@ -82,34 +82,43 @@ function OrderRow({ order }: { order: OrderDetails }) {
   const date = useDate();
   const count = order.items.reduce((sum, item) => sum + item.quantity, 0);
   return (
-    <li className="card flex flex-wrap items-center gap-4 p-4 sm:p-5" data-testid="order-row">
-      <div className="flex -space-x-3">
-        {order.items.slice(0, 3).map((item) => (
-          <span key={item.id} className="w-10 rounded-md ring-2 ring-milk">
-            <BookCover
-              slug={item.id}
-              title={item.title}
-              author={item.author}
-              coverUrl={item.coverUrl}
-              square={item.productType === 'AUDIOBOOK'}
-            />
-          </span>
-        ))}
+    <li
+      className="card grid gap-3 p-4 sm:flex sm:flex-wrap sm:items-center sm:gap-4 sm:p-5"
+      data-testid="order-row"
+    >
+      <div className="flex min-w-0 items-center gap-4 sm:flex-1">
+        <div className="flex shrink-0 -space-x-3">
+          {order.items.slice(0, 3).map((item) => (
+            <span key={item.id} className="w-10 rounded-md ring-2 ring-milk">
+              <BookCover
+                slug={item.id}
+                title={item.title}
+                author={item.author}
+                coverUrl={item.coverUrl}
+                square={item.productType === 'AUDIOBOOK'}
+              />
+            </span>
+          ))}
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="font-semibold break-words text-ink">
+            {t('number', { number: order.orderNumber })}
+          </p>
+          <p className="text-xs text-muted">
+            {date(order.createdAt)} · {t('items', { count })}
+          </p>
+        </div>
       </div>
-      <div className="min-w-0 flex-1">
-        <p className="font-semibold text-ink">{t('number', { number: order.orderNumber })}</p>
-        <p className="text-xs text-muted">
-          {date(order.createdAt)} · {t('items', { count })}
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 sm:contents">
+        <OrderStatusBadge order={order} />
+        <p className="font-semibold text-cocoa sm:w-24 sm:text-right">{formatPrice(order.total)}</p>
+        <Link
+          href={`/orders/${order.orderNumber}`}
+          className="text-sm font-semibold text-cocoa underline-offset-2 hover:underline"
+        >
+          {t('open')}
+        </Link>
       </div>
-      <OrderStatusBadge order={order} />
-      <p className="w-24 text-right font-semibold text-cocoa">{formatPrice(order.total)}</p>
-      <Link
-        href={`/orders/${order.orderNumber}`}
-        className="text-sm font-semibold text-cocoa underline-offset-2 hover:underline"
-      >
-        {t('open')}
-      </Link>
     </li>
   );
 }

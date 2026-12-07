@@ -62,7 +62,10 @@ export class FinikPaymentProvider implements PaymentProvider {
   }
 
   /** Один запрос к Finik: подпись, отправка, разбор ответа. */
-  private async request(input: CreatePaymentInput): Promise<{
+  private async request(
+    input: CreatePaymentInput,
+    variant: 'base' | 'names' | 'top' = 'base',
+  ): Promise<{
     status: number;
     location: string | null;
     data: Record<string, unknown>;
@@ -86,6 +89,20 @@ export class FinikPaymentProvider implements PaymentProvider {
         ],
       },
     };
+    // Запасные варианты названия платежа: Finik в разных средах просит его в разных полях
+    if (variant === 'names') {
+      Object.assign(body.Data, {
+        name_ru: `OKU24 заказ ${input.orderNumber}`,
+        name_ky: `OKU24 буйрутма ${input.orderNumber}`,
+        description: `OKU24 ${input.orderNumber}`,
+      });
+    }
+    if (variant === 'top') {
+      Object.assign(body, {
+        Name: `OKU24 ${input.orderNumber}`,
+        name: `OKU24 ${input.orderNumber}`,
+      });
+    }
     const headers = {
       Host: this.host,
       'x-api-key': this.apiKey,
@@ -129,35 +146,48 @@ export class FinikPaymentProvider implements PaymentProvider {
     return 'unexpected';
   }
 
-  async createPayment(input: CreatePaymentInput): Promise<CreatedPayment> {
-    let result: Awaited<ReturnType<FinikPaymentProvider['request']>>;
-    try {
-      result = await this.request(input);
-    } catch (error) {
-      this.logger.error(`Finik request failed: ${(error as Error).message}`);
-      throw new BadGatewayException({
-        message: 'Payment provider is unavailable',
-        details: { reason: 'network' },
-      });
-    }
-
+  private urlFrom(result: {
+    status: number;
+    location: string | null;
+    data: Record<string, unknown>;
+  }) {
     // Ссылка на оплату приходит в Location (редирект) или в JSON-ответе
-    if (result.location && result.status >= 300 && result.status < 400) {
-      return { paymentUrl: result.location };
-    }
+    if (result.location && result.status >= 300 && result.status < 400) return result.location;
     if (result.status >= 200 && result.status < 300) {
       const url = result.data.paymentUrl ?? result.data.url;
-      if (typeof url === 'string') {
+      if (typeof url === 'string') return url;
+    }
+    return null;
+  }
+
+  async createPayment(input: CreatePaymentInput): Promise<CreatedPayment> {
+    let result: Awaited<ReturnType<FinikPaymentProvider['request']>> | undefined;
+    // Если Finik отвечает 400 (чаще всего — не хватает названия платежа), пробуем
+    // запасные варианты тела запроса; первый принятый используется
+    for (const variant of ['base', 'names', 'top'] as const) {
+      try {
+        result = await this.request(input, variant);
+      } catch (error) {
+        this.logger.error(`Finik request failed: ${(error as Error).message}`);
+        throw new BadGatewayException({
+          message: 'Payment provider is unavailable',
+          details: { reason: 'network' },
+        });
+      }
+      const url = this.urlFrom(result);
+      if (url) {
+        if (variant !== 'base') this.logger.warn(`Finik accepted the "${variant}" request variant`);
         return { paymentUrl: url };
       }
+      if (result.status !== 400 && result.status !== 422) break;
     }
 
     this.logger.error(
-      `Finik rejected payment ${input.paymentId}: ${result.status} ${result.text.slice(0, 500)}`,
+      `Finik rejected payment ${input.paymentId}: ${result?.status} ${result?.text.slice(0, 500)}`,
     );
     throw new BadGatewayException({
       message: 'Payment provider rejected the payment',
-      details: { reason: this.reasonFor(result.status), status: result.status },
+      details: { reason: this.reasonFor(result?.status ?? 0), status: result?.status },
     });
   }
 
@@ -182,27 +212,42 @@ export class FinikPaymentProvider implements PaymentProvider {
     };
     const env = this.host.startsWith('beta') ? 'beta' : 'prod';
     try {
-      const result = await this.request({
-        paymentId: randomUUID(),
-        orderNumber: 'DIAGNOSTIC',
-        amount: 100,
-        currency: 'KGS',
-        returnUrl: this.webhookUrl.replace(FINIK_WEBHOOK_PATH, '/'),
-        locale: 'ru',
-      });
-      const ok =
-        Boolean(result.location && result.status >= 300 && result.status < 400) ||
-        (result.status >= 200 &&
-          result.status < 300 &&
-          typeof (result.data.paymentUrl ?? result.data.url) === 'string');
+      const attempts: string[] = [];
+      let last: Awaited<ReturnType<FinikPaymentProvider['request']>> | undefined;
+      for (const variant of ['base', 'names', 'top'] as const) {
+        last = await this.request(
+          {
+            paymentId: randomUUID(),
+            orderNumber: 'DIAGNOSTIC',
+            amount: 100,
+            currency: 'KGS',
+            returnUrl: this.webhookUrl.replace(FINIK_WEBHOOK_PATH, '/'),
+            locale: 'ru',
+          },
+          variant,
+        );
+        if (this.urlFrom(last)) {
+          return {
+            ok: true,
+            env,
+            host: this.host,
+            status: last.status,
+            reason: null,
+            message: variant === 'base' ? '' : `variant:${variant}`,
+            keys,
+          };
+        }
+        attempts.push(`${variant}: ${last.status} ${last.text.slice(0, 140)}`);
+        if (last.status !== 400 && last.status !== 422) break;
+      }
       return {
-        ok,
+        ok: false,
         env,
         host: this.host,
-        status: result.status,
-        reason: ok ? null : this.reasonFor(result.status),
-        // Ответ Finik виден только администратору; ключи в него не попадают
-        message: ok ? '' : result.text.slice(0, 300),
+        status: last?.status ?? 0,
+        reason: this.reasonFor(last?.status ?? 0),
+        // Ответы Finik видны только администратору; ключи в них не попадают
+        message: attempts.join(' | ').slice(0, 420),
         keys,
       };
     } catch (error) {

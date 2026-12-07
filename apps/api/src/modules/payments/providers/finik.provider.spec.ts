@@ -266,3 +266,32 @@ describe('FinikPaymentProvider request body', () => {
     expect(body.Data.name_en).toContain('OKU-261105-7K3QX');
   });
 });
+
+describe('FinikPaymentProvider request variants', () => {
+  afterEach(() => jest.restoreAllMocks());
+
+  it('retries with a richer body when Finik answers 400 and uses the one it accepts', async () => {
+    const fetchMock = jest
+      .spyOn(global, 'fetch')
+      .mockResolvedValueOnce(
+        new Response('{"ErrorMessage":"\\"name\\" not provided"}', { status: 400 }),
+      )
+      .mockResolvedValueOnce(
+        new Response(null, { status: 302, headers: { location: 'https://pay.finik/ok' } }),
+      );
+    const created = await new FinikPaymentProvider(config()).createPayment(paymentInput);
+    expect(created.paymentUrl).toBe('https://pay.finik/ok');
+    const second = JSON.parse(String(fetchMock.mock.calls.at(-1)?.[1]?.body));
+    expect(second.Data.name_ru).toContain('OKU24');
+  });
+
+  it('does not retry on authorization errors', async () => {
+    const fetchMock = jest
+      .spyOn(global, 'fetch')
+      .mockResolvedValue(new Response('denied', { status: 403 }));
+    await expect(
+      new FinikPaymentProvider(config()).createPayment(paymentInput),
+    ).rejects.toBeInstanceOf(BadGatewayException);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});

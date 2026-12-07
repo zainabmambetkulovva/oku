@@ -64,7 +64,7 @@ export class FinikPaymentProvider implements PaymentProvider {
   /** Один запрос к Finik: подпись, отправка, разбор ответа. */
   private async request(
     input: CreatePaymentInput,
-    variant: 'base' | 'names' | 'top' = 'base',
+    variant: 'base' | 'names' | 'top' | 'full' = 'base',
   ): Promise<{
     status: number;
     location: string | null;
@@ -95,6 +95,20 @@ export class FinikPaymentProvider implements PaymentProvider {
         name_ru: `OKU24 заказ ${input.orderNumber}`,
         name_ky: `OKU24 буйрутма ${input.orderNumber}`,
         description: `OKU24 ${input.orderNumber}`,
+      });
+    }
+    if (variant === 'full') {
+      // Все известные названия полей сразу: snake_case из описания REST API,
+      // camelCase из SDK Finik, код вида деятельности и номер запроса
+      Object.assign(body.Data, {
+        name: `OKU24 ${input.orderNumber}`,
+        nameEn: `OKU_24 order ${input.orderNumber}`,
+        name_ru: `OKU24 заказ ${input.orderNumber}`,
+        name_ky: `OKU24 буйрутма ${input.orderNumber}`,
+        description: `OKU24 ${input.orderNumber}`,
+        merchantCategoryCode: '0742',
+        requestId: input.paymentId,
+        callbackUrl: this.webhookUrl,
       });
     }
     if (variant === 'top') {
@@ -164,7 +178,7 @@ export class FinikPaymentProvider implements PaymentProvider {
     let result: Awaited<ReturnType<FinikPaymentProvider['request']>> | undefined;
     // Если Finik отвечает 400 (чаще всего — не хватает названия платежа), пробуем
     // запасные варианты тела запроса; первый принятый используется
-    for (const variant of ['base', 'names', 'top'] as const) {
+    for (const variant of ['base', 'names', 'top', 'full'] as const) {
       try {
         result = await this.request(input, variant);
       } catch (error) {
@@ -214,7 +228,7 @@ export class FinikPaymentProvider implements PaymentProvider {
     try {
       const attempts: string[] = [];
       let last: Awaited<ReturnType<FinikPaymentProvider['request']>> | undefined;
-      for (const variant of ['base', 'names', 'top'] as const) {
+      for (const variant of ['base', 'names', 'top', 'full'] as const) {
         last = await this.request(
           {
             paymentId: randomUUID(),

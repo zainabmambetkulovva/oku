@@ -76,6 +76,8 @@ export class FinikPaymentProvider implements PaymentProvider {
       RedirectUrl: input.returnUrl,
       Data: {
         accountId: this.accountId,
+        // Боевая среда Finik требует поле name (ответ 400: "name" not provided in the payment data)
+        name: `OKU24 ${input.orderNumber}`,
         name_en: `OKU_24 order ${input.orderNumber}`,
         webhookUrl: this.webhookUrl,
         additionalData: [

@@ -249,3 +249,19 @@ describe('FinikPaymentProvider diagnosis', () => {
     expect((await provider.diagnose()).ok).toBe(true);
   });
 });
+
+describe('FinikPaymentProvider request body', () => {
+  afterEach(() => jest.restoreAllMocks());
+
+  it('sends the payment name that the production Finik requires', async () => {
+    const fetchMock = jest
+      .spyOn(global, 'fetch')
+      .mockResolvedValue(
+        new Response(null, { status: 302, headers: { location: 'https://pay.finik/abc' } }),
+      );
+    await new FinikPaymentProvider(config()).createPayment(paymentInput);
+    const body = JSON.parse(String(fetchMock.mock.calls[0][1]?.body));
+    expect(body.Data.name).toBe('OKU24 OKU-261105-7K3QX');
+    expect(body.Data.name_en).toContain('OKU-261105-7K3QX');
+  });
+});

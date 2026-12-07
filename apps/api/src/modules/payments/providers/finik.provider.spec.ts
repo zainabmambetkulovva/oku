@@ -87,6 +87,7 @@ describe('FinikPaymentProvider', () => {
         RedirectUrl: paymentInput.returnUrl,
         Data: {
           accountId: 'account-1',
+          name: 'OKU24 OKU-261105-7K3QX',
           name_en: 'OKU_24 order OKU-261105-7K3QX',
           webhookUrl: 'https://api.oku24.kg/api/v1/payments/webhooks/finik',
           additionalData: [
@@ -260,7 +261,7 @@ describe('FinikPaymentProvider request body', () => {
         new Response(null, { status: 302, headers: { location: 'https://pay.finik/abc' } }),
       );
     await new FinikPaymentProvider(config()).createPayment(paymentInput);
-    const body = JSON.parse(String(fetchMock.mock.calls[0][1]?.body));
+    const body = JSON.parse(String(fetchMock.mock.calls.at(-1)?.[1]?.body));
     expect(body.Data.name).toBe('OKU24 OKU-261105-7K3QX');
     expect(body.Data.name_en).toContain('OKU-261105-7K3QX');
   });

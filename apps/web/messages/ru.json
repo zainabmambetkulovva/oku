@@ -522,6 +522,20 @@
         "FAILED": "Ошибка",
         "CANCELLED": "Отменён",
         "REFUNDED": "Возвращён"
+      },
+      "check": "Проверить Finik",
+      "checking": "Проверяем…",
+      "checkFailed": "Не удалось выполнить проверку. Попробуйте ещё раз.",
+      "checkOk": "Finik принял ключи сайта и создал пробную ссылку на оплату. Приём платежей работает.",
+      "missingKeys": "Не заданы переменные: {keys} (apiKey = FINIK_API_KEY, accountId = FINIK_ACCOUNT_ID, privateKey = FINIK_PRIVATE_KEY, publicKey = FINIK_PUBLIC_KEY).",
+      "finikAnswer": "Среда: {env}. Ответ Finik: {status} {message}",
+      "reasons": {
+        "auth": "Finik не принял ключи (ответ 401/403): проверьте FINIK_API_KEY, FINIK_ACCOUNT_ID и пару ключей (приватный ключ сайта и публичный ключ, который вы загрузили в кабинет Finik), а также FINIK_ENV: ключи beta не работают на prod, и наоборот.",
+        "rejected": "Finik отклонил содержимое запроса (ответ 400): чаще всего неверный FINIK_ACCOUNT_ID.",
+        "endpoint": "Finik ответил «не найдено» (404): проверьте FINIK_ENV (beta или prod).",
+        "finik_down": "Сервер Finik сейчас не отвечает (5xx). Попробуйте позже.",
+        "network": "Сервер не смог связаться с Finik. Проверьте FINIK_ENV и повторите позже.",
+        "unexpected": "Finik ответил неожиданным образом."
       }
     },
     "usersAdmin": {

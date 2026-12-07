@@ -96,6 +96,13 @@ export class AdminPaymentsController {
     private readonly audit: AuditService,
   ) {}
 
+  /** Пробный запрос к платёжной системе: показывает, принимает ли она ключи сайта. */
+  @Post('diagnose')
+  @HttpCode(HttpStatus.OK)
+  diagnose() {
+    return this.payments.diagnoseProvider();
+  }
+
   /** Платежи; requiresReview=true — требующие ручного разбора. */
   @Get()
   async list(@Query() query: AdminPaymentsQueryDto) {

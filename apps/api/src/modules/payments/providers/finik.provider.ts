@@ -1,5 +1,6 @@
 import { BadGatewayException, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { randomUUID } from 'crypto';
 import type { Request } from 'express';
 import { Env } from '../../../config/env';
 import {
@@ -60,7 +61,13 @@ export class FinikPaymentProvider implements PaymentProvider {
     this.webhookHost = config.get('FINIK_WEBHOOK_HOST', { infer: true }) ?? apiUrl.host;
   }
 
-  async createPayment(input: CreatePaymentInput): Promise<CreatedPayment> {
+  /** Один запрос к Finik: подпись, отправка, разбор ответа. */
+  private async request(input: CreatePaymentInput): Promise<{
+    status: number;
+    location: string | null;
+    data: Record<string, unknown>;
+    text: string;
+  }> {
     const body = {
       // Finik принимает сумму в сомах
       Amount: input.amount / 100,
@@ -87,44 +94,126 @@ export class FinikPaymentProvider implements PaymentProvider {
       this.privateKey,
     );
 
-    let response: Response;
+    const response = await fetch(`https://${this.host}${FINIK_PAYMENT_PATH}`, {
+      method: 'POST',
+      redirect: 'manual',
+      // Не держать покупателя дольше 15 секунд, если Finik не отвечает
+      signal: AbortSignal.timeout(FINIK_TIMEOUT_MS),
+      headers: {
+        'content-type': 'application/json',
+        'x-api-key': headers['x-api-key'],
+        'x-api-timestamp': headers['x-api-timestamp'],
+        signature,
+      },
+      body: JSON.stringify(body),
+    });
+    const location = response.headers.get('location');
+    const raw = await response.text().catch(() => '');
+    let data: Record<string, unknown> = {};
     try {
-      response = await fetch(`https://${this.host}${FINIK_PAYMENT_PATH}`, {
-        method: 'POST',
-        redirect: 'manual',
-        // Не держать покупателя дольше 15 секунд, если Finik не отвечает
-        signal: AbortSignal.timeout(FINIK_TIMEOUT_MS),
-        headers: {
-          'content-type': 'application/json',
-          'x-api-key': headers['x-api-key'],
-          'x-api-timestamp': headers['x-api-timestamp'],
-          signature,
-        },
-        body: JSON.stringify(body),
-      });
+      data = JSON.parse(raw) as Record<string, unknown>;
+    } catch {
+      // ответ не JSON — нужен только текст
+    }
+    return { status: response.status, location, data, text: raw };
+  }
+
+  /** Код причины отказа без подробностей ответа — его можно показывать на сайте. */
+  private reasonFor(status: number): string {
+    if (status === 401 || status === 403) return 'auth';
+    if (status === 404) return 'endpoint';
+    if (status === 400 || status === 422) return 'rejected';
+    if (status >= 500) return 'finik_down';
+    return 'unexpected';
+  }
+
+  async createPayment(input: CreatePaymentInput): Promise<CreatedPayment> {
+    let result: Awaited<ReturnType<FinikPaymentProvider['request']>>;
+    try {
+      result = await this.request(input);
     } catch (error) {
       this.logger.error(`Finik request failed: ${(error as Error).message}`);
-      throw new BadGatewayException('Payment provider is unavailable');
+      throw new BadGatewayException({
+        message: 'Payment provider is unavailable',
+        details: { reason: 'network' },
+      });
     }
 
     // Ссылка на оплату приходит в Location (редирект) или в JSON-ответе
-    const location = response.headers.get('location');
-    if (location && response.status >= 300 && response.status < 400) {
-      return { paymentUrl: location };
+    if (result.location && result.status >= 300 && result.status < 400) {
+      return { paymentUrl: result.location };
     }
-    if (response.ok) {
-      const data = (await response.json().catch(() => ({}))) as Record<string, unknown>;
-      const url = data.paymentUrl ?? data.url;
+    if (result.status >= 200 && result.status < 300) {
+      const url = result.data.paymentUrl ?? result.data.url;
       if (typeof url === 'string') {
         return { paymentUrl: url };
       }
     }
 
-    const text = await response.text().catch(() => '');
     this.logger.error(
-      `Finik rejected payment ${input.paymentId}: ${response.status} ${text.slice(0, 500)}`,
+      `Finik rejected payment ${input.paymentId}: ${result.status} ${result.text.slice(0, 500)}`,
     );
-    throw new BadGatewayException('Payment provider rejected the payment');
+    throw new BadGatewayException({
+      message: 'Payment provider rejected the payment',
+      details: { reason: this.reasonFor(result.status), status: result.status },
+    });
+  }
+
+  /**
+   * Проверка для администратора: пробный платёж на 1 сом (ссылка не используется и
+   * не оплачивается). Возвращает ответ Finik, чтобы стало видно, что не так с ключами.
+   */
+  async diagnose(): Promise<{
+    ok: boolean;
+    env: string;
+    host: string;
+    status: number;
+    reason: string | null;
+    message: string;
+    keys: { apiKey: boolean; accountId: boolean; privateKey: boolean; publicKey: boolean };
+  }> {
+    const keys = {
+      apiKey: Boolean(this.apiKey),
+      accountId: Boolean(this.accountId),
+      privateKey: Boolean(this.privateKey),
+      publicKey: Boolean(this.publicKey),
+    };
+    const env = this.host.startsWith('beta') ? 'beta' : 'prod';
+    try {
+      const result = await this.request({
+        paymentId: randomUUID(),
+        orderNumber: 'DIAGNOSTIC',
+        amount: 100,
+        currency: 'KGS',
+        returnUrl: this.webhookUrl.replace(FINIK_WEBHOOK_PATH, '/'),
+        locale: 'ru',
+      });
+      const ok =
+        Boolean(result.location && result.status >= 300 && result.status < 400) ||
+        (result.status >= 200 &&
+          result.status < 300 &&
+          typeof (result.data.paymentUrl ?? result.data.url) === 'string');
+      return {
+        ok,
+        env,
+        host: this.host,
+        status: result.status,
+        reason: ok ? null : this.reasonFor(result.status),
+        // Ответ Finik виден только администратору; ключи в него не попадают
+        message: ok ? '' : result.text.slice(0, 300),
+        keys,
+      };
+    } catch (error) {
+      return {
+        ok: false,
+        env,
+        host: this.host,
+        status: 0,
+        reason: 'network',
+        message: (error as Error).message.slice(0, 200),
+        keys,
+      };
+    }
   }
 
   async parseWebhook(request: Request): Promise<VerifiedPaymentEvent | null> {

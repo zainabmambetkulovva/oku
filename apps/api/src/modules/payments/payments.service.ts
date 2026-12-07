@@ -66,6 +66,13 @@ export class PaymentsService {
     this.isProduction = config.get('NODE_ENV', { infer: true }) === 'production';
   }
 
+  /** Проверка платёжного провайдера для администратора. */
+  diagnoseProvider() {
+    return this.activeProvider instanceof FinikPaymentProvider
+      ? this.activeProvider.diagnose()
+      : Promise.resolve({ ok: true, provider: this.activeProvider.name });
+  }
+
   // ─── Создание платежа ──────────────────────────────────────────────────────
 
   async startForUser(user: AuthenticatedUser, orderNumber: string): Promise<PaymentSession> {

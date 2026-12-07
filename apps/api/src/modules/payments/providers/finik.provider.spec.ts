@@ -210,3 +210,42 @@ describe('FinikPaymentProvider', () => {
     });
   });
 });
+
+describe('FinikPaymentProvider diagnosis', () => {
+  afterEach(() => jest.restoreAllMocks());
+
+  it('reports a safe reason and the Finik answer when the keys are refused', async () => {
+    jest
+      .spyOn(global, 'fetch')
+      .mockResolvedValue(new Response('{"message":"Invalid signature"}', { status: 403 }));
+    const provider = new FinikPaymentProvider(config());
+    const result = await provider.diagnose();
+    expect(result).toMatchObject({
+      ok: false,
+      env: 'beta',
+      status: 403,
+      reason: 'auth',
+      keys: { apiKey: true, accountId: true, privateKey: true, publicKey: true },
+    });
+    expect(result.message).toContain('Invalid signature');
+    expect(JSON.stringify(result)).not.toContain('BEGIN');
+  });
+
+  it('does not tell customers more than a reason code when Finik refuses', async () => {
+    jest.spyOn(global, 'fetch').mockResolvedValue(new Response('secret details', { status: 401 }));
+    const provider = new FinikPaymentProvider(config());
+    await expect(provider.createPayment(paymentInput)).rejects.toMatchObject({
+      response: { details: { reason: 'auth', status: 401 } },
+    });
+  });
+
+  it('succeeds when Finik redirects to the payment page', async () => {
+    jest
+      .spyOn(global, 'fetch')
+      .mockResolvedValue(
+        new Response(null, { status: 302, headers: { location: 'https://pay.finik/abc' } }),
+      );
+    const provider = new FinikPaymentProvider(config());
+    expect((await provider.diagnose()).ok).toBe(true);
+  });
+});

@@ -106,6 +106,17 @@ export type UploadKind =
   | 'site-logo'
   | 'site-banner';
 
+export interface PaymentDiagnosis {
+  ok: boolean;
+  provider?: string;
+  env?: string;
+  host?: string;
+  status?: number;
+  reason?: string | null;
+  message?: string;
+  keys?: { apiKey: boolean; accountId: boolean; privateKey: boolean; publicKey: boolean };
+}
+
 export interface AdminNotification {
   id: string;
   type: 'order.created' | 'user.registered';
@@ -405,6 +416,8 @@ export const adminApi = {
     authFetch<AdminStoreReview>(`/admin/store-reviews/${id}`, { method: 'PATCH', ...json(input) }),
   deleteStoreReview: (id: string) =>
     authFetch<void>(`/admin/store-reviews/${id}`, { method: 'DELETE' }),
+  diagnosePayments: () =>
+    authFetch<PaymentDiagnosis>('/admin/payments/diagnose', { method: 'POST', ...json({}) }),
   diagnoseStorage: () =>
     authFetch<{ ok: boolean; status: number; code: string | null }>('/admin/uploads/diagnose', {
       method: 'POST',

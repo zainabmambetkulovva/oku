@@ -522,6 +522,20 @@
         "FAILED": "Ката",
         "CANCELLED": "Жокко чыгарылган",
         "REFUNDED": "Кайтарылган"
+      },
+      "check": "Finik'ти текшерүү",
+      "checking": "Текшерилүүдө…",
+      "checkFailed": "Текшерүү мүмкүн болгон жок. Кайра аракет кылыңыз.",
+      "checkOk": "Finik сайттын ачкычтарын кабыл алып, сыноо төлөм шилтемесин түздү. Төлөм кабыл алуу иштейт.",
+      "missingKeys": "Өзгөрмөлөр берилген эмес: {keys} (apiKey = FINIK_API_KEY, accountId = FINIK_ACCOUNT_ID, privateKey = FINIK_PRIVATE_KEY, publicKey = FINIK_PUBLIC_KEY).",
+      "finikAnswer": "Чөйрө: {env}. Finik жообу: {status} {message}",
+      "reasons": {
+        "auth": "Finik ачкычтарды кабыл алган жок (401/403): FINIK_API_KEY, FINIK_ACCOUNT_ID жана ачкыч жуптарын (сайттын жеке ачкычы жана Finik кабинетине жүктөгөн ачык ачкыч), ошондой эле FINIK_ENV'ди текшериңиз: beta ачкычтары prod'до иштебейт, тескерисинче да.",
+        "rejected": "Finik суроонун мазмунун четке какты (400): көбүнчө FINIK_ACCOUNT_ID туура эмес.",
+        "endpoint": "Finik «табылган жок» деп жооп берди (404): FINIK_ENV'ди (beta же prod) текшериңиз.",
+        "finik_down": "Finik сервери азыр жооп бербейт (5xx). Кийинчерээк аракет кылыңыз.",
+        "network": "Сервер Finik менен байланыша алган жок. FINIK_ENV'ди текшерип, кийинчерээк кайталаңыз.",
+        "unexpected": "Finik күтүүсүз жооп берди."
       }
     },
     "usersAdmin": {

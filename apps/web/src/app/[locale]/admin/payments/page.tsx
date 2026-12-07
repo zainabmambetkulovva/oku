@@ -75,9 +75,52 @@ export default function AdminPaymentsPage() {
     timeZone: 'Asia/Bishkek',
   });
 
+  const check = useMutation({ mutationFn: adminApi.diagnosePayments });
+  const diagnosis = check.data;
+  const missing = diagnosis?.keys
+    ? (Object.entries(diagnosis.keys) as [string, boolean][]).filter(([, present]) => !present)
+    : [];
+
   return (
     <>
-      <PageHeader title={t('title')} />
+      <PageHeader
+        title={t('title')}
+        action={
+          <Button
+            type="button"
+            variant="outline"
+            disabled={check.isPending}
+            onClick={() => check.mutate()}
+          >
+            {check.isPending ? t('checking') : t('check')}
+          </Button>
+        }
+      />
+      {check.isError && <Notice tone="error">{t('checkFailed')}</Notice>}
+      {diagnosis && (
+        <div className="mb-4">
+          <Notice tone={diagnosis.ok ? 'success' : 'error'}>
+            {diagnosis.ok
+              ? t('checkOk')
+              : [
+                  diagnosis.reason && t.has(`reasons.${diagnosis.reason}`)
+                    ? t(`reasons.${diagnosis.reason}`)
+                    : t('reasons.unexpected'),
+                  missing.length > 0 &&
+                    t('missingKeys', { keys: missing.map(([key]) => key).join(', ') }),
+                  diagnosis.status
+                    ? t('finikAnswer', {
+                        env: diagnosis.env ?? '',
+                        status: diagnosis.status,
+                        message: diagnosis.message ?? '',
+                      })
+                    : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+          </Notice>
+        </div>
+      )}
       <label className="mb-4 flex items-center gap-2 text-sm">
         <input
           type="checkbox"

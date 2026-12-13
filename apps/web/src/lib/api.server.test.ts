@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { apiBaseUrl, internalHeaders } from './api';
+import { apiBaseUrl, internalHeaders, publicApiBaseUrl } from './api';
 
 describe('apiBaseUrl on the server', () => {
   afterEach(() => vi.unstubAllEnvs());
@@ -18,6 +18,18 @@ describe('apiBaseUrl on the server', () => {
     vi.stubEnv('API_URL', undefined);
     vi.stubEnv('NEXT_PUBLIC_API_URL', undefined);
     expect(apiBaseUrl()).toBe('http://localhost:3000/api/v1');
+  });
+});
+
+describe('publicApiBaseUrl on the server', () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it('never returns the internal service address for links opened by the browser', () => {
+    vi.stubEnv('API_SERVICE_URL', 'https://api.internal.vercel-infra.example');
+    vi.stubEnv('NEXT_PUBLIC_API_URL', undefined);
+    expect(publicApiBaseUrl()).toBe('/api/v1');
+    vi.stubEnv('NEXT_PUBLIC_API_URL', 'http://localhost:3000/api/v1/');
+    expect(publicApiBaseUrl()).toBe('http://localhost:3000/api/v1');
   });
 });
 

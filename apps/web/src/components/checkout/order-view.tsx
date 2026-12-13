@@ -179,7 +179,9 @@ export function OrderView({ orderNumber }: { orderNumber: string }) {
             lastPayment?.status === 'PENDING' && (
               <FormAlert tone="info">{t('notConfirmed')}</FormAlert>
             )}
+          {/* Если страница оплаты не открылась, достаточно одного сообщения об этом */}
           {awaitingOnline &&
+            !notice &&
             (lastPayment?.status === 'FAILED' || lastPayment?.status === 'CANCELLED') && (
               <FormAlert>{t('paymentFailed')}</FormAlert>
             )}

@@ -1,7 +1,7 @@
 'use client';
 
 import { create } from 'zustand';
-import { apiBaseUrl, ApiRequestError } from './api';
+import { apiBaseUrl, ApiRequestError, publicApiBaseUrl } from './api';
 import type { ApiError } from './types';
 
 export type UserRole = 'USER' | 'ADMIN';
@@ -120,7 +120,8 @@ export const verifyEmail = (token: string) => authAction('verify-email', { token
 export function googleSignInUrl(locale: string, next: string | null): string {
   const query = new URLSearchParams({ locale });
   if (next) query.set('next', next);
-  return `${apiBaseUrl()}/auth/google?${query.toString()}`;
+  // Ссылку открывает браузер: только публичный адрес (на сервере apiBaseUrl внутренний)
+  return `${publicApiBaseUrl()}/auth/google?${query.toString()}`;
 }
 
 /**

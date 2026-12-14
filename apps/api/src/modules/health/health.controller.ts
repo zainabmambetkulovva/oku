@@ -35,6 +35,7 @@ export class HealthController {
       services: {
         mail: this.config.get('MAIL_TRANSPORT', { infer: true }),
         payments: this.config.get('PAYMENT_PROVIDER', { infer: true }),
+        paymentTestAmountSom: this.config.get('PAYMENT_TEST_AMOUNT_SOM', { infer: true }) ?? null,
         googleLogin: Boolean(this.config.get('GOOGLE_CLIENT_ID', { infer: true })),
         adminTelegram2fa: Boolean(this.config.get('TELEGRAM_BOT_TOKEN', { infer: true })),
         aiAssistant: Boolean(

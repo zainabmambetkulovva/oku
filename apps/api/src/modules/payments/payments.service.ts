@@ -64,6 +64,16 @@ export class PaymentsService {
     this.activeProvider = this.providers[config.get('PAYMENT_PROVIDER', { infer: true })];
     this.frontendUrl = config.get('FRONTEND_URL', { infer: true }).replace(/\/+$/, '');
     this.isProduction = config.get('NODE_ENV', { infer: true }) === 'production';
+    const testAmountSom = config.get('PAYMENT_TEST_AMOUNT_SOM', { infer: true });
+    this.testAmount = testAmountSom ? testAmountSom * 100 : null;
+  }
+
+  /** Режим проверки оплаты (PAYMENT_TEST_AMOUNT_SOM): сумма платежа в тыйынах или null. */
+  private readonly testAmount: number | null;
+
+  /** Сколько выставить к оплате: сумму заказа или, в режиме проверки, тестовую сумму. */
+  private amountToCharge(order: Pick<Order, 'total'>): number {
+    return this.testAmount ?? order.total;
   }
 
   /** Проверка платёжного провайдера для администратора. */
@@ -95,7 +105,13 @@ export class PaymentsService {
     }
 
     const existing = await this.prisma.payment.findFirst({
-      where: { orderId: order.id, status: 'PENDING', paymentUrl: { not: null } },
+      where: {
+        orderId: order.id,
+        status: 'PENDING',
+        paymentUrl: { not: null },
+        // Ссылку на другую сумму (режим проверки включили или выключили) не используем
+        amount: this.amountToCharge(order),
+      },
       orderBy: { createdAt: 'desc' },
     });
     if (existing) {
@@ -106,7 +122,7 @@ export class PaymentsService {
       data: {
         orderId: order.id,
         provider: this.activeProvider.name,
-        amount: order.total,
+        amount: this.amountToCharge(order),
         currency: order.currency,
         status: 'PENDING',
         paymentMethod: 'ONLINE',

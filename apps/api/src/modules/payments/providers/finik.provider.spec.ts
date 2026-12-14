@@ -90,9 +90,20 @@ describe('FinikPaymentProvider', () => {
           name: 'OKU24 OKU-261105-7K3QX',
           name_en: 'OKU_24 order OKU-261105-7K3QX',
           webhookUrl: 'https://api.oku24.kg/api/v1/payments/webhooks/finik',
+          description: 'OKU24 OKU-261105-7K3QX',
           additionalData: [
-            { fieldId: 'paymentId', value: paymentInput.paymentId },
-            { fieldId: 'orderNumber', value: paymentInput.orderNumber },
+            {
+              fieldId: 'paymentId',
+              name: 'Payment ID',
+              isHidden: true,
+              value: paymentInput.paymentId,
+            },
+            {
+              fieldId: 'orderNumber',
+              name: 'Order number',
+              isHidden: true,
+              value: paymentInput.orderNumber,
+            },
           ],
         },
       });
@@ -270,12 +281,31 @@ describe('FinikPaymentProvider request body', () => {
 describe('FinikPaymentProvider request variants', () => {
   afterEach(() => jest.restoreAllMocks());
 
+  it('gives every additional field a name and retries without additional fields on 400', async () => {
+    const fetchMock = jest
+      .spyOn(global, 'fetch')
+      .mockResolvedValueOnce(
+        new Response('{"ErrorMessage":"\\"name\\" not provided"}', { status: 400 }),
+      )
+      .mockResolvedValueOnce(
+        new Response(null, { status: 302, headers: { location: 'https://pay.finik/ok' } }),
+      );
+    const created = await new FinikPaymentProvider(config()).createPayment(paymentInput);
+    expect(created.paymentUrl).toBe('https://pay.finik/ok');
+    const first = JSON.parse(String(fetchMock.mock.calls.at(-2)?.[1]?.body));
+    for (const field of first.Data.additionalData) expect(field.name).toBeTruthy();
+    const second = JSON.parse(String(fetchMock.mock.calls.at(-1)?.[1]?.body));
+    expect(second.Data.additionalData).toBeUndefined();
+    expect(second.PaymentId).toBe(paymentInput.paymentId);
+  });
+
   it('retries with a richer body when Finik answers 400 and uses the one it accepts', async () => {
     const fetchMock = jest
       .spyOn(global, 'fetch')
       .mockResolvedValueOnce(
         new Response('{"ErrorMessage":"\\"name\\" not provided"}', { status: 400 }),
       )
+      .mockResolvedValueOnce(new Response('{"ErrorMessage":"bad"}', { status: 400 }))
       .mockResolvedValueOnce(
         new Response(null, { status: 302, headers: { location: 'https://pay.finik/ok' } }),
       );

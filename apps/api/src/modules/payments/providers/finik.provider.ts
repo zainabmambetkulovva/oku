@@ -19,6 +19,8 @@ export const FINIK_HOSTS = {
 export const FINIK_PAYMENT_PATH = '/v1/payment';
 export const FINIK_WEBHOOK_PATH = '/api/v1/payments/webhooks/finik';
 const FINIK_TIMEOUT_MS = 15_000;
+const FINIK_VARIANTS = ['base', 'plain', 'names', 'top', 'full'] as const;
+type FinikVariant = (typeof FINIK_VARIANTS)[number];
 
 const STATUS_MAP: Record<string, PaymentEventStatus> = {
   SUCCEEDED: 'SUCCEEDED',
@@ -64,7 +66,7 @@ export class FinikPaymentProvider implements PaymentProvider {
   /** Один запрос к Finik: подпись, отправка, разбор ответа. */
   private async request(
     input: CreatePaymentInput,
-    variant: 'base' | 'names' | 'top' | 'full' = 'base',
+    variant: FinikVariant = 'base',
   ): Promise<{
     status: number;
     location: string | null;
@@ -83,12 +85,24 @@ export class FinikPaymentProvider implements PaymentProvider {
         name: `OKU24 ${input.orderNumber}`,
         name_en: `OKU_24 order ${input.orderNumber}`,
         webhookUrl: this.webhookUrl,
+        description: `OKU24 ${input.orderNumber}`,
+        // Каждое дополнительное поле должно иметь name — без него Finik отвечает
+        // 400 "name" not provided in the payment data
         additionalData: [
-          { fieldId: 'paymentId', value: input.paymentId },
-          { fieldId: 'orderNumber', value: input.orderNumber },
-        ],
+          { fieldId: 'paymentId', name: 'Payment ID', isHidden: true, value: input.paymentId },
+          {
+            fieldId: 'orderNumber',
+            name: 'Order number',
+            isHidden: true,
+            value: input.orderNumber,
+          },
+        ] as Array<Record<string, unknown>> | undefined,
       },
     };
+    // Без дополнительных полей: заказ всё равно находится по PaymentId (fields.paymentId)
+    if (variant === 'plain') {
+      delete body.Data.additionalData;
+    }
     // Запасные варианты названия платежа: Finik в разных средах просит его в разных полях
     if (variant === 'names') {
       Object.assign(body.Data, {
@@ -178,7 +192,7 @@ export class FinikPaymentProvider implements PaymentProvider {
     let result: Awaited<ReturnType<FinikPaymentProvider['request']>> | undefined;
     // Если Finik отвечает 400 (чаще всего — не хватает названия платежа), пробуем
     // запасные варианты тела запроса; первый принятый используется
-    for (const variant of ['base', 'names', 'top', 'full'] as const) {
+    for (const variant of FINIK_VARIANTS) {
       try {
         result = await this.request(input, variant);
       } catch (error) {
@@ -228,7 +242,7 @@ export class FinikPaymentProvider implements PaymentProvider {
     try {
       const attempts: string[] = [];
       let last: Awaited<ReturnType<FinikPaymentProvider['request']>> | undefined;
-      for (const variant of ['base', 'names', 'top', 'full'] as const) {
+      for (const variant of FINIK_VARIANTS) {
         last = await this.request(
           {
             paymentId: randomUUID(),

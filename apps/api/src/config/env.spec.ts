@@ -139,10 +139,9 @@ describe('validateEnv', () => {
     expect(() => validateEnv(production)).toThrow(/PAYMENT_PROVIDER/);
   });
 
-  it('requires Finik credentials for the finik provider', () => {
-    expect(() => validateEnv({ ...base, PAYMENT_PROVIDER: 'finik' })).toThrow(
-      /FINIK_API_KEY[\s\S]*FINIK_ACCOUNT_ID[\s\S]*FINIK_PRIVATE_KEY[\s\S]*FINIK_PUBLIC_KEY/,
-    );
+  it('does not stop the whole API when Finik credentials are missing', () => {
+    // Без ключей Finik выключается только онлайн-оплата; регистрация и вход работают
+    expect(() => validateEnv({ ...base, PAYMENT_PROVIDER: 'finik' })).not.toThrow();
   });
 
   it('requires an SMTP host for the smtp mail transport', () => {
@@ -185,7 +184,7 @@ describe('validateEnv', () => {
       expect(env.FRONTEND_URL).toBe('https://oku24.kg');
     });
 
-    it('rejects a localhost webhook address and unreadable keys', () => {
+    it('rejects a localhost webhook address but tolerates unreadable keys', () => {
       expect(() => validateEnv(production)).toThrow(/API_PUBLIC_URL/);
       expect(() =>
         validateEnv({
@@ -193,7 +192,7 @@ describe('validateEnv', () => {
           API_PUBLIC_URL: 'https://oku-24.vercel.app',
           FINIK_PRIVATE_KEY: 'broken',
         }),
-      ).toThrow(/FINIK_PRIVATE_KEY: не удалось прочитать/);
+      ).not.toThrow();
     });
   });
 });

@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { isReadableKey, pemFromEnv } from '../modules/payments/providers/request-signer';
 
 /**
  * Переменные окружения backend. Проверяются при старте приложения:
@@ -172,32 +171,9 @@ export const envSchema = z
       issue('PAYMENT_PROVIDER', 'тестовый провайдер в production запрещён');
     }
     if (env.PAYMENT_PROVIDER === 'finik') {
-      for (const name of [
-        'FINIK_API_KEY',
-        'FINIK_ACCOUNT_ID',
-        'FINIK_PRIVATE_KEY',
-        'FINIK_PUBLIC_KEY',
-      ] as const) {
-        if (!env[name]) {
-          issue(name, 'обязателен при PAYMENT_PROVIDER=finik');
-        }
-      }
-      // Ключи проверяются сразу при запуске, а не при первой оплате покупателя
-      if (
-        env.FINIK_PRIVATE_KEY &&
-        !isReadableKey(pemFromEnv(env.FINIK_PRIVATE_KEY, 'private'), 'private')
-      ) {
-        issue(
-          'FINIK_PRIVATE_KEY',
-          'не удалось прочитать закрытый ключ (нужен PEM-ключ из кабинета Finik)',
-        );
-      }
-      if (
-        env.FINIK_PUBLIC_KEY &&
-        !isReadableKey(pemFromEnv(env.FINIK_PUBLIC_KEY, 'public'), 'public')
-      ) {
-        issue('FINIK_PUBLIC_KEY', 'не удалось прочитать публичный ключ Finik (PEM)');
-      }
+      // Отсутствующие или нечитаемые ключи Finik не останавливают весь сайт:
+      // регистрация, вход и каталог работают, а оплата сообщает об ошибке
+      // (подробности — в админке, «Проверить Finik»)
       // Finik присылает подтверждение оплаты на API_PUBLIC_URL — localhost он не увидит
       if (
         env.NODE_ENV === 'production' &&

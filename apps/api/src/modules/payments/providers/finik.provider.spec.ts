@@ -281,6 +281,22 @@ describe('FinikPaymentProvider request body', () => {
 describe('FinikPaymentProvider request variants', () => {
   afterEach(() => jest.restoreAllMocks());
 
+  it('refuses to start a payment without keys and does not call Finik', async () => {
+    const fetchMock = jest.spyOn(global, 'fetch');
+    fetchMock.mockClear();
+    const values: Record<string, string> = {
+      FINIK_ENV: 'prod',
+      API_PUBLIC_URL: 'https://oku-24.vercel.app',
+    };
+    const bare = { get: (key: string) => values[key] } as unknown as ConstructorParameters<
+      typeof FinikPaymentProvider
+    >[0];
+    await expect(new FinikPaymentProvider(bare).createPayment(paymentInput)).rejects.toBeInstanceOf(
+      BadGatewayException,
+    );
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('gives every additional field a name and retries without additional fields on 400', async () => {
     const fetchMock = jest
       .spyOn(global, 'fetch')

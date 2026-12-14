@@ -10,7 +10,7 @@ import {
   PaymentProvider,
   VerifiedPaymentEvent,
 } from './payment-provider';
-import { pemFromEnv, signRequest, verifyRequest } from './request-signer';
+import { isReadableKey, pemFromEnv, signRequest, verifyRequest } from './request-signer';
 
 export const FINIK_HOSTS = {
   beta: 'beta.api.acquiring.averspay.kg',
@@ -55,12 +55,31 @@ export class FinikPaymentProvider implements PaymentProvider {
     this.host = FINIK_HOSTS[config.get('FINIK_ENV', { infer: true })];
     this.apiKey = config.get('FINIK_API_KEY', { infer: true }) ?? '';
     this.accountId = config.get('FINIK_ACCOUNT_ID', { infer: true }) ?? '';
-    this.privateKey = pemFromEnv(config.get('FINIK_PRIVATE_KEY', { infer: true }) ?? '', 'private');
-    this.publicKey = pemFromEnv(config.get('FINIK_PUBLIC_KEY', { infer: true }) ?? '', 'public');
+    this.privateKey = readableKey(config.get('FINIK_PRIVATE_KEY', { infer: true }), 'private');
+    this.publicKey = readableKey(config.get('FINIK_PUBLIC_KEY', { infer: true }), 'public');
+
+    const missing = this.missingKeys();
+    if (missing.length > 0) {
+      this.logger.error(
+        `Finik keys are missing or unreadable: ${missing.join(', ')} — online payment is off`,
+      );
+    }
 
     const apiUrl = new URL(config.get('API_PUBLIC_URL', { infer: true }));
     this.webhookUrl = new URL(FINIK_WEBHOOK_PATH, apiUrl).toString();
     this.webhookHost = config.get('FINIK_WEBHOOK_HOST', { infer: true }) ?? apiUrl.host;
+  }
+
+  /** Переменные Finik, которых нет или которые не удалось прочитать. */
+  private missingKeys(): string[] {
+    return [
+      ['FINIK_API_KEY', this.apiKey],
+      ['FINIK_ACCOUNT_ID', this.accountId],
+      ['FINIK_PRIVATE_KEY', this.privateKey],
+      ['FINIK_PUBLIC_KEY', this.publicKey],
+    ]
+      .filter(([, value]) => !value)
+      .map(([name]) => name);
   }
 
   /** Один запрос к Finik: подпись, отправка, разбор ответа. */
@@ -189,6 +208,12 @@ export class FinikPaymentProvider implements PaymentProvider {
   }
 
   async createPayment(input: CreatePaymentInput): Promise<CreatedPayment> {
+    if (this.missingKeys().length > 0) {
+      throw new BadGatewayException({
+        message: 'Online payment is not configured',
+        details: { reason: 'not_configured' },
+      });
+    }
     let result: Awaited<ReturnType<FinikPaymentProvider['request']>> | undefined;
     // Если Finik отвечает 400 (чаще всего — не хватает названия платежа), пробуем
     // запасные варианты тела запроса; первый принятый используется
@@ -239,6 +264,17 @@ export class FinikPaymentProvider implements PaymentProvider {
       publicKey: Boolean(this.publicKey),
     };
     const env = this.host.startsWith('beta') ? 'beta' : 'prod';
+    if (this.missingKeys().length > 0) {
+      return {
+        ok: false,
+        env,
+        host: this.host,
+        status: 0,
+        reason: 'not_configured',
+        message: this.missingKeys().join(', '),
+        keys,
+      };
+    }
     try {
       const attempts: string[] = [];
       let last: Awaited<ReturnType<FinikPaymentProvider['request']>> | undefined;
@@ -294,7 +330,7 @@ export class FinikPaymentProvider implements PaymentProvider {
   async parseWebhook(request: Request): Promise<VerifiedPaymentEvent | null> {
     const signature = request.header('signature');
     const body = request.body as Record<string, unknown> | undefined;
-    if (!signature || !body || typeof body !== 'object') {
+    if (!signature || !body || typeof body !== 'object' || !this.publicKey) {
       return null;
     }
 
@@ -342,4 +378,10 @@ export class FinikPaymentProvider implements PaymentProvider {
       payload: body,
     };
   }
+}
+
+/** PEM-ключ из переменной окружения или пустая строка, если его нет или он не читается. */
+function readableKey(value: string | undefined, kind: 'private' | 'public'): string {
+  const pem = pemFromEnv(value ?? '', kind);
+  return pem && isReadableKey(pem, kind) ? pem : '';
 }

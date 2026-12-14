@@ -22,7 +22,18 @@ export interface GoogleFlowState {
 }
 
 /** Причина неудачи — по ней сайт показывает понятное сообщение. */
-export type GoogleFailure = 'cancelled' | 'failed' | 'blocked' | 'unavailable' | 'admin_2fa';
+export type GoogleFailure =
+  | 'cancelled'
+  | 'failed'
+  | 'blocked'
+  | 'unavailable'
+  | 'admin_2fa'
+  // Сеанс входа потерян: cookie не вернулась (другой браузер/домен) или истекли 10 минут
+  | 'session'
+  // Google не обменял код на токен: чаще всего неверный GOOGLE_CLIENT_SECRET
+  | 'token'
+  | 'email_unverified'
+  | 'linked_other';
 
 export class GoogleAuthError extends Error {
   constructor(
@@ -126,7 +137,7 @@ export class GoogleAuthService {
     const state = typeof query.state === 'string' ? query.state : '';
     const code = typeof query.code === 'string' ? query.code : '';
     if (!flow || !code || !state || !sameString(state, flow.state)) {
-      throw new GoogleAuthError('failed', 'OAuth state mismatch');
+      throw new GoogleAuthError('session', 'OAuth state mismatch');
     }
 
     const profile = await this.exchangeCode(code, flow.verifier);
@@ -153,7 +164,7 @@ export class GoogleAuthService {
     } | null;
     if (!response.ok || !body?.id_token) {
       throw new GoogleAuthError(
-        'failed',
+        'token',
         `Token exchange failed: ${body?.error ?? response.status}`,
       );
     }
@@ -169,7 +180,7 @@ export class GoogleAuthService {
       throw new GoogleAuthError('failed', 'Invalid id_token claims');
     }
     if (!token.email || !verified) {
-      throw new GoogleAuthError('failed', 'Google account e-mail is not verified');
+      throw new GoogleAuthError('email_unverified', 'Google account e-mail is not verified');
     }
     return { ...token, email: token.email.trim().toLowerCase() };
   }
@@ -190,7 +201,10 @@ export class GoogleAuthService {
         throw new GoogleAuthError('blocked', `User ${user.id} is not active`);
       }
       if (user.googleId && user.googleId !== profile.sub) {
-        throw new GoogleAuthError('failed', `User ${user.id} is linked to another Google account`);
+        throw new GoogleAuthError(
+          'linked_other',
+          `User ${user.id} is linked to another Google account`,
+        );
       }
       if (!user.googleId || !user.emailVerifiedAt) {
         user = await this.prisma.user.update({

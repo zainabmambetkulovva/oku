@@ -42,6 +42,22 @@ export function Book3D({ slug, title, author, coverUrl, pages }: Book3DProps) {
   const rotate = (dx: number, dy: number) =>
     setAngle((a) => ({ y: a.y + dy, x: Math.max(-30, Math.min(30, a.x + dx)) }));
 
+  if (coverUrl) {
+    // Загруженная обложка уже нарисована объёмной книгой — второй CSS-объём
+    // (корешок, обрез, задняя обложка) не нужен: показываем саму книгу
+    return (
+      <div
+        className="flex flex-col items-center"
+        data-testid="book-3d"
+        style={{ perspective: '1400px' }}
+      >
+        <div className="w-[min(19rem,52vw)] motion-safe:animate-[book-sway_7s_ease-in-out_infinite]">
+          <BookCover slug={slug} title={title} author={author} coverUrl={coverUrl} />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col items-center">
       <div

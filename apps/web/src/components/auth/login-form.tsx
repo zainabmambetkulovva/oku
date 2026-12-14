@@ -26,6 +26,10 @@ const GOOGLE_ERRORS = [
   'google_blocked',
   'google_unavailable',
   'google_admin_2fa',
+  'google_session',
+  'google_token',
+  'google_email_unverified',
+  'google_linked_other',
 ] as const;
 
 export function LoginForm() {

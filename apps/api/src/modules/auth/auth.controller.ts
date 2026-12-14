@@ -130,7 +130,7 @@ export class AuthController {
 
   private googleFailureUrl(locale: string, error: unknown): string {
     const reason = error instanceof GoogleAuthError ? error.reason : 'failed';
-    if (!(error instanceof GoogleAuthError) || reason === 'failed') {
+    if (!(error instanceof GoogleAuthError) || !['cancelled', 'blocked'].includes(reason)) {
       this.logger.warn(`Google sign-in failed: ${error instanceof Error ? error.message : error}`);
     }
     return `${this.frontendUrl}/${locale}/login?error=google_${reason}`;

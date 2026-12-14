@@ -57,6 +57,12 @@ function CoverFace({
   const ratio = square ? 'aspect-square' : 'aspect-[2/3]';
 
   if (coverUrl) {
+    // Загруженные обложки — уже объёмные книги на светлом фоне: показываем только книгу,
+    // без рамки и тени-подложки; светлый фон картинки растворяется в фоне карточки
+    const bookOnly = className
+      .split(/\s+/)
+      .filter((name) => !name.startsWith('shadow-') && !name.startsWith('rounded'))
+      .join(' ');
     return (
       // Обычный <img>: обложки приходят с CDN, размеры заранее неизвестны
       <img
@@ -64,7 +70,8 @@ function CoverFace({
         alt={title}
         loading="lazy"
         decoding="async"
-        className={`${ratio} w-full rounded-md object-cover shadow-[4px_6px_14px_-6px_rgb(0_0_0/0.45)] ${className}`}
+        data-testid="uploaded-cover"
+        className={`${ratio} w-full object-contain mix-blend-multiply ${bookOnly}`}
       />
     );
   }

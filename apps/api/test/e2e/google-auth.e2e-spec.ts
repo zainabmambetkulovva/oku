@@ -145,7 +145,7 @@ describe('Google sign-in (e2e)', () => {
   it('rejects a forged state and does not sign in', async () => {
     const { flowCookie } = await start();
     const response = await callback('code=c&state=forged', flowCookie);
-    expect(response.headers.location).toBe('http://frontend.test/ky/login?error=google_failed');
+    expect(response.headers.location).toBe('http://frontend.test/ky/login?error=google_session');
     expect(refreshCookieFrom(response)).toBeUndefined();
     expect(tokenRequests).toHaveLength(0);
   });
@@ -153,7 +153,7 @@ describe('Google sign-in (e2e)', () => {
   it('rejects a callback without the flow cookie', async () => {
     const { location } = await start();
     const response = await callback(`code=c&state=${location.searchParams.get('state')}`);
-    expect(response.headers.location).toBe('http://frontend.test/ru/login?error=google_failed');
+    expect(response.headers.location).toBe('http://frontend.test/ru/login?error=google_session');
     expect(await t.prisma.user.count()).toBe(0);
   });
 
@@ -167,11 +167,11 @@ describe('Google sign-in (e2e)', () => {
   });
 
   it.each([
-    ['an unverified e-mail', { email_verified: false }],
-    ['another audience', { aud: 'someone-else.apps.googleusercontent.com' }],
-    ['another issuer', { iss: 'https://evil.example' }],
-    ['an expired token', { exp: Math.floor(Date.now() / 1000) - 10 }],
-  ])('rejects %s', async (_name, claims) => {
+    ['an unverified e-mail', { email_verified: false }, 'email_unverified'],
+    ['another audience', { aud: 'someone-else.apps.googleusercontent.com' }, 'failed'],
+    ['another issuer', { iss: 'https://evil.example' }, 'failed'],
+    ['an expired token', { exp: Math.floor(Date.now() / 1000) - 10 }, 'failed'],
+  ])('rejects %s', async (_name, claims, reason) => {
     tokenResponse = () =>
       new globalThis.Response(JSON.stringify({ id_token: idToken(claims) }), { status: 200 });
     const { location, flowCookie } = await start();
@@ -179,7 +179,7 @@ describe('Google sign-in (e2e)', () => {
       `code=c&state=${location.searchParams.get('state')}`,
       flowCookie,
     );
-    expect(response.headers.location).toBe('http://frontend.test/ky/login?error=google_failed');
+    expect(response.headers.location).toBe(`http://frontend.test/ky/login?error=google_${reason}`);
     expect(await t.prisma.user.count()).toBe(0);
   });
 
@@ -191,7 +191,7 @@ describe('Google sign-in (e2e)', () => {
       `code=c&state=${location.searchParams.get('state')}`,
       flowCookie,
     );
-    expect(response.headers.location).toBe('http://frontend.test/ky/login?error=google_failed');
+    expect(response.headers.location).toBe('http://frontend.test/ky/login?error=google_token');
   });
 
   it('does not let blocked users in', async () => {

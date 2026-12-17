@@ -91,17 +91,21 @@ export function BlindDate() {
                 />
               </div>
             ) : (
-              <div
-                className="grid aspect-[2/3] place-items-center rounded-md bg-[repeating-linear-gradient(135deg,#c9a77c_0_14px,#bf9b6e_14px_28px)] shadow-[6px_10px_18px_-8px_rgb(43_29_21/0.55)]"
-                aria-hidden="true"
+              // Книга открывается касанием или кликом по самой обёртке
+              <button
+                type="button"
+                onClick={() => setRevealed(true)}
+                aria-label={t('unwrap')}
+                title={t('unwrap')}
+                className="group relative grid aspect-[2/3] w-full cursor-pointer place-items-center rounded-md bg-[repeating-linear-gradient(135deg,#c9a77c_0_14px,#bf9b6e_14px_28px)] shadow-[6px_10px_18px_-8px_rgb(43_29_21/0.55)] transition-transform duration-300 outline-none hover:-translate-y-1 hover:rotate-[-1.5deg] focus-visible:ring-2 focus-visible:ring-gold active:scale-[0.98]"
                 data-testid="wrapped-book"
               >
                 <span className="h-full w-6 bg-[#8a3524]/80 shadow-inner" />
                 <span className="absolute top-1/2 h-6 w-full -translate-y-1/2 bg-[#8a3524]/80" />
-                <span className="absolute top-1/2 left-1/2 grid size-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-[#a3412c] text-xl text-milk shadow-md">
+                <span className="absolute top-1/2 left-1/2 grid size-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-[#a3412c] text-xl text-milk shadow-md transition-transform duration-300 group-hover:scale-110 motion-safe:animate-pulse">
                   ?
                 </span>
-              </div>
+              </button>
             )}
           </div>
 
@@ -157,7 +161,6 @@ export function BlindDate() {
               </>
             )}
             <div className="mt-5 flex flex-wrap gap-3">
-              {!revealed && <Button onClick={() => setRevealed(true)}>{t('unwrap')}</Button>}
               <Button variant="outline" onClick={() => void next()} disabled={state === 'loading'}>
                 {t('another')}
               </Button>

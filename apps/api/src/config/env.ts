@@ -133,8 +133,9 @@ export const envSchema = z
     PAYMENT_PROVIDER: z.enum(['test', 'finik']).default('test'),
     TEST_PAYMENT_SECRET: z.string().min(1).default('test-payment-secret'),
     // Режим проверки оплаты: каждый онлайн-платёж выставляется на эту сумму в сомах
-    // (например, 1) вместо суммы заказа. Не задано — платится полная сумма заказа
-    PAYMENT_TEST_AMOUNT_SOM: z.coerce.number().int().positive().max(1000).optional(),
+    // вместо суммы заказа. 0 — платится полная сумма заказа.
+    // ВРЕМЕННО по умолчанию 1 сом — на время проверки оплаты Finik; потом вернуть 0
+    PAYMENT_TEST_AMOUNT_SOM: z.coerce.number().int().min(0).max(1000).default(1),
     FINIK_ENV: z.enum(['beta', 'prod']).default('beta'),
     FINIK_API_KEY: z.string().optional(),
     FINIK_ACCOUNT_ID: z.string().optional(),

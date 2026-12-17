@@ -42,3 +42,6 @@ process.env.API_PUBLIC_URL = 'http://api.test';
 process.env.TELEGRAM_BOT_TOKEN = 'test-bot-token';
 process.env.TELEGRAM_BOT_USERNAME = 'oku_test_bot';
 process.env.ANTHROPIC_API_KEY = 'test-ai-key';
+
+// Полная сумма заказа: режим проверки оплаты на 1 сом включает только свой тест
+process.env.PAYMENT_TEST_AMOUNT_SOM ??= '0';

@@ -143,3 +143,58 @@ export function newsletterWelcomeMail(to: string, unsubscribeUrl: string): MailM
     html: layout('Подписка оформлена', paragraphs, { url: unsubscribeUrl, label: 'Отписаться' }),
   };
 }
+
+const REVIEW_REQUEST = {
+  ru: {
+    subject: (n: string) => `OKU24: как вам книги из заказа ${n}?`,
+    title: 'Поделитесь впечатлением',
+    lines: [
+      'Спасибо, что выбрали OKU24! Надеемся, книги вам понравились.',
+      'Если найдётся минута — оставьте честный отзыв и оценку. Он поможет другим читателям выбрать книгу, а нам — стать лучше.',
+    ],
+    button: 'Оставить отзыв',
+  },
+  ky: {
+    subject: (n: string) => `OKU24: ${n} буйрутмадагы китептер жактыбы?`,
+    title: 'Пикириңиз менен бөлүшүңүз',
+    lines: [
+      'OKU24тү тандаганыңыз үчүн рахмат! Китептер жакты деп ишенебиз.',
+      'Бир мүнөт убактыңыз болсо — чынчыл пикир жана баа калтырыңыз. Ал башка окурмандарга китеп тандоого, бизге болсо жакшырууга жардам берет.',
+    ],
+    button: 'Пикир калтыруу',
+  },
+} as const;
+
+/** Просьба оставить отзыв о купленных книгах: одно письмо после завершения заказа. */
+export function reviewRequestMail(
+  to: string,
+  orderNumber: string,
+  items: { title: string; url: string }[],
+  locale: MailLocale = 'ru',
+): MailMessage {
+  const copy = REVIEW_REQUEST[locale];
+  const list = items.map((item) => `• ${item.title}: ${item.url}`);
+  const htmlList = items
+    .map(
+      (item) =>
+        `<li style="margin:6px 0"><a href="${escapeHtml(item.url)}" style="color:#3a2416;font-weight:bold">${escapeHtml(item.title)}</a></li>`,
+    )
+    .join('');
+  const html = layout(
+    copy.title,
+    [...copy.lines],
+    { url: items[0].url, label: copy.button },
+    locale,
+  )
+    .replace(
+      '<p style="margin:24px 0">',
+      `<ul style="padding-left:18px">${htmlList}</ul>\n      <p style="margin:24px 0">`,
+    )
+    .replace(FOOTER[locale], '');
+  return {
+    to,
+    subject: copy.subject(orderNumber),
+    text: `${copy.lines.join('\n')}\n\n${list.join('\n')}`,
+    html,
+  };
+}

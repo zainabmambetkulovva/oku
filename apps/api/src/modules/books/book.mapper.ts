@@ -36,6 +36,12 @@ export function toBookDetails(book: BookWithRelations, storage: StorageService, 
   return {
     ...toBookListItem(book, storage, rating),
     description: book.description,
+    editorNote: { ky: book.editorNoteKy, ru: book.editorNoteRu },
+    // Отзыв о книге показывается только вместе с автором — без источника он ничего не стоит
+    praise:
+      book.praiseText && book.praiseAuthor
+        ? { text: book.praiseText, author: book.praiseAuthor, source: book.praiseSource }
+        : null,
     publisher: book.publisher,
     publicationYear: book.publicationYear,
     pages: book.pages,

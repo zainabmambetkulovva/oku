@@ -246,9 +246,23 @@ describe('Admin panel API (e2e)', () => {
       );
       expect(types.slice(0, 3)).toEqual(['ORDER_COMPLETED', 'ORDER_SHIPPED', 'ORDER_PROCESSING']);
 
+      // После завершения — одно письмо с просьбой оценить купленные книги
+      const reviewMails = () =>
+        t.mail.to(customer.email).filter((mail) => mail.text.includes('#reviews'));
+      expect(reviewMails()).toHaveLength(1);
+      expect(reviewMails()[0].text).toMatch(/\/books\/[a-z0-9-]+#reviews/);
+
       const logs = (await as(admin).get('/admin/audit-logs?action=order.')).body.data;
       expect(logs).toHaveLength(3);
       expect(logs[0]).toMatchObject({ action: 'order.status', user: { email: admin.email } });
+
+      // Повторное завершение не шлёт второе письмо
+      await t.prisma.order.update({
+        where: { orderNumber: order.orderNumber },
+        data: { status: 'SHIPPED' },
+      });
+      await setStatus(order.orderNumber, 'COMPLETED').expect(200);
+      expect(reviewMails()).toHaveLength(1);
     });
 
     it('enforces the order workflow', async () => {

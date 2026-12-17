@@ -109,6 +109,10 @@ export interface LatestReview {
 
 export interface BookDetails extends BookListItem {
   description: string | null;
+  /** «OKU24 рекомендует» — текст магазина; поле может отсутствовать у старого API */
+  editorNote?: { ky: string | null; ru: string | null };
+  /** Отзыв известного человека или издания с указанием источника */
+  praise?: { text: string; author: string; source: string | null } | null;
   publisher: string | null;
   publicationYear: number | null;
   pages: number | null;

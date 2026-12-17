@@ -10,6 +10,7 @@ import {
   SpecsTable,
 } from '@/components/product/product-parts';
 import { PurchaseBox } from '@/components/product/purchase-box';
+import { EditorNote } from '@/components/product/editor-note';
 import { ReviewsBlock } from '@/components/product/reviews-block';
 import { Carousel } from '@/components/ui/carousel';
 import { apiFetch, ApiRequestError, safely } from '@/lib/api';
@@ -106,6 +107,7 @@ export default async function BookPage({ params }: Props) {
             stockQuantity={book.stockQuantity}
           />
           <CategoryChips categories={book.categories} />
+          <EditorNote book={book} locale={locale} />
         </div>
       </div>
 

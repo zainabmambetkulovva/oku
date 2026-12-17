@@ -46,6 +46,41 @@ export class CreateBookDto {
   @MaxLength(10_000)
   description?: string | null;
 
+  /** «OKU24 рекомендует» на кыргызском */
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(3000)
+  editorNoteKy?: string | null;
+
+  /** «OKU24 рекомендует» на русском */
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(3000)
+  editorNoteRu?: string | null;
+
+  /** Отзыв известного человека или издания о книге */
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(1000)
+  praiseText?: string | null;
+
+  /** Кто это сказал */
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(200)
+  praiseAuthor?: string | null;
+
+  /** Источник: издание, книга, ссылка */
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(500)
+  praiseSource?: string | null;
+
   /** Ключ из POST /admin/uploads (kind: book-cover) */
   @IsOptional()
   @IsString()

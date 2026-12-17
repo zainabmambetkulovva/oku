@@ -26,6 +26,11 @@ const schema = z.object({
   title: z.string().trim().min(1).max(255),
   author: z.string().trim().min(1).max(255),
   description: z.string().max(10_000),
+  editorNoteKy: z.string().max(3000),
+  editorNoteRu: z.string().max(3000),
+  praiseText: z.string().max(1000),
+  praiseAuthor: z.string().trim().max(200),
+  praiseSource: z.string().trim().max(500),
   price: z
     .string()
     .trim()
@@ -50,6 +55,11 @@ function toInput(values: FormValues): BookInput {
     title: values.title,
     author: values.author,
     description: values.description.trim() || null,
+    editorNoteKy: values.editorNoteKy.trim() || null,
+    editorNoteRu: values.editorNoteRu.trim() || null,
+    praiseText: values.praiseText.trim() || null,
+    praiseAuthor: values.praiseAuthor || null,
+    praiseSource: values.praiseSource || null,
     price: Math.round(parseFloat(values.price.replace(',', '.')) * 100),
     stockQuantity: Number(values.stockQuantity || 0),
     language: values.language || null,
@@ -67,6 +77,11 @@ function fromBook(book?: AdminBook): FormValues {
     title: book?.title ?? '',
     author: book?.author ?? '',
     description: book?.description ?? '',
+    editorNoteKy: book?.editorNoteKy ?? '',
+    editorNoteRu: book?.editorNoteRu ?? '',
+    praiseText: book?.praiseText ?? '',
+    praiseAuthor: book?.praiseAuthor ?? '',
+    praiseSource: book?.praiseSource ?? '',
     price: book ? String(book.price / 100) : '',
     stockQuantity: book ? String(book.stockQuantity) : '1',
     language: book?.language ?? '',
@@ -319,6 +334,33 @@ export function BookForm({
           <Field label={t('fields.description')} className="sm:col-span-2">
             <textarea {...register('description')} rows={6} className={inputClass} />
           </Field>
+          <fieldset className="space-y-3 rounded-xl border border-sand p-4 sm:col-span-2">
+            <legend className="px-1 text-sm font-medium text-ink/85">
+              {t('fields.editorNote')}
+            </legend>
+            <p className="text-xs text-muted">{t('fields.editorNoteHint')}</p>
+            <Field label={t('fields.editorNoteKy')}>
+              <textarea {...register('editorNoteKy')} rows={3} className={inputClass} />
+            </Field>
+            <Field label={t('fields.editorNoteRu')}>
+              <textarea {...register('editorNoteRu')} rows={3} className={inputClass} />
+            </Field>
+          </fieldset>
+          <fieldset className="space-y-3 rounded-xl border border-sand p-4 sm:col-span-2">
+            <legend className="px-1 text-sm font-medium text-ink/85">{t('fields.praise')}</legend>
+            <p className="text-xs text-muted">{t('fields.praiseHint')}</p>
+            <Field label={t('fields.praiseText')}>
+              <textarea {...register('praiseText')} rows={3} className={inputClass} />
+            </Field>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label={t('fields.praiseAuthor')}>
+                <input {...register('praiseAuthor')} className={inputClass} />
+              </Field>
+              <Field label={t('fields.praiseSource')}>
+                <input {...register('praiseSource')} className={inputClass} />
+              </Field>
+            </div>
+          </fieldset>
           <fieldset className="sm:col-span-2">
             <legend className="text-sm font-medium text-ink/85">{t('fields.categories')}</legend>
             {categories.data?.length ? (

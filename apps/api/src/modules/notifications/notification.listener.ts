@@ -12,7 +12,7 @@ import {
 import { Env } from '../../config/env';
 import { PrismaService } from '../../prisma/prisma.service';
 import { MailService } from '../mail/mail.service';
-import { orderMail } from '../mail/mail.templates';
+import { orderMail, reviewRequestMail } from '../mail/mail.templates';
 import { NotificationsService } from './notifications.service';
 import { ACCESS_GRANTED, createdNotice, statusNotice } from './order-notices';
 
@@ -73,7 +73,48 @@ export class NotificationListener {
         comment: event.comment,
       });
       await this.notify(order, type, notice.title, message);
+      if (event.newStatus === 'COMPLETED') {
+        await this.requestReviews(order.id);
+      }
     });
+  }
+
+  /**
+   * Просьба оценить купленные книги — одно письмо на заказ, после его завершения.
+   * Отзывы оставляют сами покупатели; письмо только напоминает об этом.
+   */
+  private async requestReviews(orderId: string): Promise<void> {
+    // Отметка ставится до отправки: при повторном событии письмо не уйдёт дважды
+    const claimed = await this.prisma.order.updateMany({
+      where: { id: orderId, reviewRequestSentAt: null },
+      data: { reviewRequestSentAt: new Date() },
+    });
+    if (claimed.count === 0) return;
+
+    const order = await this.prisma.order.findUniqueOrThrow({
+      where: { id: orderId },
+      include: {
+        user: { select: { email: true, locale: true } },
+        items: {
+          include: {
+            book: { select: { slug: true, status: true, deletedAt: true } },
+            audiobook: { select: { slug: true, status: true, deletedAt: true } },
+          },
+        },
+      },
+    });
+    const locale = toSiteLocale(order.user.locale);
+    const seen = new Set<string>();
+    const items = order.items.flatMap((item) => {
+      const product = item.book ?? item.audiobook;
+      if (!product || product.status !== 'ACTIVE' || product.deletedAt) return [];
+      const path = `${item.book ? 'books' : 'audiobooks'}/${product.slug}`;
+      if (seen.has(path)) return [];
+      seen.add(path);
+      return [{ title: item.productTitle, url: `${this.frontendUrl}/${locale}/${path}#reviews` }];
+    });
+    if (items.length === 0) return;
+    await this.mail.send(reviewRequestMail(order.user.email, order.orderNumber, items, locale));
   }
 
   @OnEvent(DomainEvents.AudioAccessGranted)

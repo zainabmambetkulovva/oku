@@ -13,6 +13,11 @@ export interface AdminBook {
   title: string;
   author: string;
   description: string | null;
+  editorNoteKy: string | null;
+  editorNoteRu: string | null;
+  praiseText: string | null;
+  praiseAuthor: string | null;
+  praiseSource: string | null;
   coverKey: string | null;
   coverUrl: string | null;
   publisher: string | null;
@@ -34,6 +39,11 @@ export interface BookInput {
   title: string;
   author: string;
   description?: string | null;
+  editorNoteKy?: string | null;
+  editorNoteRu?: string | null;
+  praiseText?: string | null;
+  praiseAuthor?: string | null;
+  praiseSource?: string | null;
   coverKey?: string | null;
   publisher?: string | null;
   publicationYear?: number | null;
